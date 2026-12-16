@@ -446,6 +446,7 @@ fun DiagnosePage(store: Store) {
                     color = te.text,
                 )
                 TeButton("Bildschirme erfassen", signal = true, enabled = BlockerService.isEnabled(context)) {
+                    store.diagnosisText = null // altes Ergebnis weg, damit nichts verwechselt wird
                     store.diagnosisArmed = true
                     toast(context, "Öffne jetzt Instagram oder YouTube")
                 }

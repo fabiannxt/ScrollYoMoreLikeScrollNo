@@ -9,12 +9,16 @@ enum class BlockAction {
 
     /** Instagram: auf den Startseiten-Tab tippen (aus dem Reels-Tab heraus). */
     GO_HOME_TAB,
+
+    /** Instagram: auf den Nachrichten-Tab tippen (man kam von dort). */
+    GO_DIRECT_TAB,
 }
 
-data class Verdict(val decision: Decision, val action: BlockAction = BlockAction.BACK) {
+/** @param urgent sofort handeln, ohne Bestätigung (z. B. Reels kommen beim Wischen ins Bild) */
+data class Verdict(val decision: Decision, val action: BlockAction = BlockAction.BACK, val urgent: Boolean = false) {
     companion object {
         val ALLOW = Verdict(Decision.ALLOW)
-        fun block(action: BlockAction = BlockAction.BACK) = Verdict(Decision.BLOCK, action)
+        fun block(action: BlockAction = BlockAction.BACK, urgent: Boolean = false) = Verdict(Decision.BLOCK, action, urgent)
     }
 }
 
@@ -40,13 +44,27 @@ class ShortVideoPolicy(
     private var inViewer = false
     private var allowedViewerSince: Long? = null
 
+    /** Von welchem Tab man zuletzt kam – dorthin geht es zurück, wenn Reels beim Wischen auftauchen. */
+    private var lastTabAction = BlockAction.GO_HOME_TAB
+
     private var lastPlaylistSeenAt: Long? = null
     private var inShorts = false
     private var shortsAllowed = false
 
-    fun onScreen(app: TargetApp, screen: Screen, now: Long): Verdict = when (app) {
-        TargetApp.YOUTUBE -> onYouTubeScreen(screen, now)
-        TargetApp.INSTAGRAM -> onInstagramScreen(screen, now)
+    /**
+     * @param selectedIds ausgewählte Elemente (zum Merken, ob man von Startseite oder Nachrichten kommt)
+     */
+    fun onScreen(app: TargetApp, screen: Screen, now: Long, selectedIds: Set<String> = emptySet()): Verdict {
+        if (app == TargetApp.INSTAGRAM && screen == Screen.OTHER) {
+            when {
+                Rules.IG_DIRECT_TAB in selectedIds -> lastTabAction = BlockAction.GO_DIRECT_TAB
+                Rules.IG_FEED_TAB in selectedIds -> lastTabAction = BlockAction.GO_HOME_TAB
+            }
+        }
+        return when (app) {
+            TargetApp.YOUTUBE -> onYouTubeScreen(screen, now)
+            TargetApp.INSTAGRAM -> onInstagramScreen(screen, now)
+        }
     }
 
     private fun onYouTubeScreen(screen: Screen, now: Long): Verdict = when (screen) {
@@ -75,7 +93,12 @@ class ShortVideoPolicy(
     private fun onInstagramScreen(screen: Screen, now: Long): Verdict = when (screen) {
         Screen.REELS_TAB -> {
             leaveViewer()
-            Verdict.block(BlockAction.GO_HOME_TAB)
+            Verdict.block(lastTabAction)
+        }
+
+        Screen.REELS_PEEK -> {
+            leaveViewer()
+            Verdict.block(lastTabAction, urgent = true)
         }
 
         Screen.DM_THREAD -> {
@@ -140,6 +163,14 @@ class BlockGate(
 ) {
     private var firstSeenAt: Long? = null
     private var lastActionAt: Long? = null
+
+    /** Dringend (Reels kommen beim Wischen ins Bild): sofort, nur kurze Pause gegen Doppel-Aktionen. */
+    fun onUrgent(now: Long, minGapMs: Long = 700): GateResult {
+        lastActionAt?.let { if (now - it < minGapMs) return GateResult.NOTHING }
+        firstSeenAt = null
+        lastActionAt = now
+        return GateResult.ACT
+    }
 
     fun onVerdict(block: Boolean, now: Long): GateResult {
         if (!block) {

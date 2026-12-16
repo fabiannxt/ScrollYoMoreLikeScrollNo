@@ -22,6 +22,12 @@ enum class Screen {
     /** Instagram: der Reels-Tab unten ist aktiv. */
     REELS_TAB,
 
+    /**
+     * Instagram: Der Reels-Bereich kommt beim Wischen (auch nur teilweise) ins Bild, während die
+     * untere Tab-Leiste zu sehen ist. Sofort zurück, nicht erst bestätigen.
+     */
+    REELS_PEEK,
+
     /** Instagram: ein Reel wird im Vollbild-Player angezeigt. */
     REEL_VIEWER,
 
@@ -52,6 +58,14 @@ object Rules {
 
     /** Im Reel-Player sichtbar, wenn das Reel im Chat geschickt wurde (Diagnose 16.12.2026). */
     val igSentReelMarker = listOf("sender_username_or_fullname", "sender_profile_pic")
+
+    /** Elemente, die es nur im Reels-Bereich gibt (nicht bei Reels im Feed). */
+    val igReelsPage = listOf("clips_viewer_view_pager", "clips_viewer_container")
+
+    /** Untere Tab-Leiste von Instagram (Hauptbildschirm). */
+    val igTabBar = listOf("feed_tab", "direct_tab")
+
+    const val IG_DIRECT_TAB = "direct_tab"
 
     /** Scroll-Ereignisse aus diesem Element bedeuten: zum nächsten Reel gewischt. */
     val igReelPager = listOf("clips_viewer_view_pager", "clips_viewer_pager")
@@ -120,7 +134,9 @@ object ScreenClassifier {
      */
     private fun classifyInstagram(s: ScreenSnapshot): Screen {
         val viewer = s.fullscreenIds.anyMatches(Rules.igReelViewer)
+        val tabBar = Rules.igTabBar.any { it in s.viewIds }
         return when {
+            tabBar && s.viewIds.anyMatches(Rules.igReelsPage) -> Screen.REELS_PEEK
             viewer && s.selectedIds.anyMatches(Rules.igReelsTab) -> Screen.REELS_TAB
             viewer && s.viewIds.anyMatches(Rules.igSentReelMarker) -> Screen.REEL_FROM_CHAT
             viewer -> Screen.REEL_VIEWER

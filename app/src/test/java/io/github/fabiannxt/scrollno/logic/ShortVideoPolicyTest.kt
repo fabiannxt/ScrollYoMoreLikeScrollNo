@@ -132,6 +132,32 @@ class ShortVideoPolicyTest {
         assertEquals(Decision.BLOCK, p.onScreen(ig, Screen.REEL_VIEWER, 15_100).decision)
     }
 
+    /** Fehler vom 16.12.2026: Beim Wischen von Startseite/Nachrichten kamen kurz die Reels. */
+    @Test
+    fun reelsPeekingInWhileSwipingGoesBackImmediately() {
+        val peek = ScreenSnapshot(setOf("feed_tab", "direct_tab", "clips_viewer_view_pager", "list"))
+        assertEquals(Screen.REELS_PEEK, ScreenClassifier.classify(ig, peek))
+        // Reel aus dem Chat (keine Tab-Leiste) ist kein „Peek“
+        val viewer = setOf("clips_viewer_view_pager", "clips_viewer_container")
+        assertEquals(Screen.REEL_FROM_CHAT, ScreenClassifier.classify(ig, ScreenSnapshot(viewer + "sender_profile_pic", fullscreenIds = viewer)))
+
+        val p = ShortVideoPolicy()
+        // von den Nachrichten aus gewischt → zurück zu den Nachrichten
+        p.onScreen(ig, Screen.OTHER, 0, selectedIds = setOf("direct_tab", "tab_icon"))
+        val v = p.onScreen(ig, Screen.REELS_PEEK, 100)
+        assertEquals(Decision.BLOCK, v.decision)
+        assertEquals(BlockAction.GO_DIRECT_TAB, v.action)
+        assertTrue(v.urgent)
+        // von der Startseite aus → zurück zur Startseite
+        p.onScreen(ig, Screen.OTHER, 1_000, selectedIds = setOf("feed_tab"))
+        assertEquals(BlockAction.GO_HOME_TAB, p.onScreen(ig, Screen.REELS_PEEK, 1_100).action)
+
+        val g = BlockGate()
+        assertEquals(GateResult.ACT, g.onUrgent(0))
+        assertEquals(GateResult.NOTHING, g.onUrgent(300))
+        assertEquals(GateResult.ACT, g.onUrgent(800))
+    }
+
     @Test
     fun youtubeShortsAlwaysBlocked() {
         val p = ShortVideoPolicy()
@@ -145,7 +171,9 @@ class ShortVideoPolicyTest {
             ScreenClassifier.classify(app, ScreenSnapshot(ids + full, sel, full))
         val pager = setOf("clips_viewer_view_pager")
         assertEquals(Screen.REELS_TAB, c(ig, setOf("clips_tab"), setOf("clips_tab"), full = pager))
-        assertEquals(Screen.REEL_VIEWER, c(ig, setOf("clips_tab", "feed_tab"), full = pager))
+        assertEquals(Screen.REEL_VIEWER, c(ig, setOf("like_button"), full = pager))
+        // Reels-Bereich mit Tab-Leiste = Reels-Tab offen → sofort zurück
+        assertEquals(Screen.REELS_PEEK, c(ig, setOf("clips_tab", "feed_tab"), full = pager))
         assertEquals(Screen.DM_THREAD, c(ig, setOf("row_thread_composer_edittext", "thread_title")))
         assertEquals(Screen.OTHER, c(ig, setOf("feed_tab", "row_feed_photo_imageview")))
         assertEquals(Screen.SHORTS_PLAYER, c(TargetApp.YOUTUBE, emptySet(), full = setOf("reel_player_page_container")))

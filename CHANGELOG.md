@@ -24,12 +24,21 @@
 - „Regeln sperren“ ist jetzt standardmäßig aus.
 - Wischen zwischen Status, Regeln und Diagnose klappt überall, auch über Kacheln und Schaltern.
 - YouTube: Die Shorts-Reihe auf der Startseite ist abgedunkelt und lässt sich nicht antippen.
+- Instagram: Wischt man von der Startseite oder den Nachrichten Richtung Reels, springt ScrollNo sofort
+  zurück, sobald der Reels-Bereich ins Bild kommt.
+- YouTube: Shorts-Knopf in der unteren Leiste wird jetzt zuverlässig gefunden und abgedunkelt.
+- Diagnose: Beim Start wird das alte Ergebnis gelöscht; unwichtige unsichtbare Elemente fallen weg,
+  damit das Ergebnis nicht abgeschnitten wird.
 - Instagram: Geschickte Reels werden zusätzlich am angezeigten Absender erkannt – zuverlässiger,
   auch wenn man ein Reel aus einer Benachrichtigung öffnet.
 - YouTube: Der Shorts-Knopf unten ist abgedunkelt und lässt sich nicht mehr antippen.
 - YouTube: Shorts, die du im Bereich „Du“ öffnest (z. B. aus Playlists), sind erlaubt.
 
 ### Einzelheiten
+- Reels beim Wischen: `REELS_PEEK` = Reels-Bereich (`clips_viewer_*`) sichtbar und untere Tab-Leiste
+  sichtbar → ohne Bestätigung zurück auf den Tab, von dem man kam (Startseite oder Nachrichten).
+  Scroll-Ereignisse in Instagram werden dafür alle 80 ms geprüft.
+- YouTube-Leiste: Knöpfe = äußerste antippbare Elemente in `pivot_bar`, egal wie tief verschachtelt.
 - Shorts-Reihe: einzige Stelle, an der Text angesehen wird – nur der Vergleich mit „Shorts“
   (Absprache 16.12.2026). Fläche = erstes übergeordnetes Element der Überschrift, das die Kacheln enthält.
 - Geschickte Reels: `sender_username_or_fullname` / `sender_profile_pic` im Player → erlaubt;

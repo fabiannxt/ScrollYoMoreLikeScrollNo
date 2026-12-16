@@ -12,6 +12,8 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 3a. Instagram öffnen → **Startseite** lässt sich normal ansehen und scrollen, auch 1 Minute lang.
     Es erscheint kein „Zum Beenden erneut tippen“, Instagram schließt sich nicht.
 3b. **Nachrichten, Suche, Profil, Neuer Beitrag** öffnen → alles normal benutzbar.
+3c. Auf der Startseite nach **links wischen** → Reels blitzen höchstens kurz auf, dann wieder Startseite.
+3d. In den Nachrichten nach **rechts wischen** → höchstens kurz Reels, dann wieder Nachrichten.
 4. Unten der **Reels-Knopf** ist abgedunkelt. Antippen → nichts öffnet sich, Hinweis „Reels sind aus“.
 5. Über die **Suche/Explore** ein Reel antippen → springt zurück.
 6. Im **Feed** auf ein Reel tippen (Vollbild) → springt zurück.

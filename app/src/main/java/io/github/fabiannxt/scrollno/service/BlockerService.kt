@@ -168,7 +168,9 @@ class BlockerService : AccessibilityService() {
             }
         }
         // Beim Scrollen müssen Sperrflächen schnell mitwandern.
-        val fast = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && shields.isNotEmpty()
+        // Instagram: Wischen zwischen Startseite/Reels/Nachrichten muss sofort auffallen.
+        val fast = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED &&
+            (shields.isNotEmpty() || app == TargetApp.INSTAGRAM)
         scheduleInspection(app, if (fast) SHIELD_FOLLOW_MS else INSPECTION_INTERVAL_MS)
     }
 
@@ -202,8 +204,13 @@ class BlockerService : AccessibilityService() {
 
         val screen = ScreenClassifier.classify(app, snapshot)
         val now = SystemClock.elapsedRealtime()
-        val verdict = policy.onScreen(app, screen, now)
-        when (gate.onVerdict(verdict.decision == Decision.BLOCK, now)) {
+        val verdict = policy.onScreen(app, screen, now, snapshot.selectedIds)
+        val gateResult = if (verdict.decision == Decision.BLOCK && verdict.urgent) {
+            gate.onUrgent(now)
+        } else {
+            gate.onVerdict(verdict.decision == Decision.BLOCK, now)
+        }
+        when (gateResult) {
             GateResult.NOTHING -> Unit
             GateResult.CHECK_AGAIN -> scheduleInspection(app, CONFIRM_DELAY_MS)
             GateResult.ACT -> act(app, verdict)
@@ -279,6 +286,7 @@ class BlockerService : AccessibilityService() {
     private fun act(app: TargetApp, verdict: Verdict) {
         val done = when (verdict.action) {
             BlockAction.GO_HOME_TAB -> clickById("${app.packageName}:id/${Rules.IG_HOME_TAB}")
+            BlockAction.GO_DIRECT_TAB -> clickById("${app.packageName}:id/${Rules.IG_DIRECT_TAB}")
             BlockAction.BACK -> false
         }
         if (!done) performGlobalAction(GLOBAL_ACTION_BACK)
@@ -333,14 +341,8 @@ class BlockerService : AccessibilityService() {
             } catch (_: RuntimeException) {
                 null
             } ?: continue
-            val children = (0 until bar.childCount).mapNotNull {
-                try {
-                    bar.getChild(it)
-                } catch (_: RuntimeException) {
-                    null
-                }
-            }.filter { it.isVisibleToUser }
-            val bounds = children.map { Rect().also { r -> it.getBoundsInScreen(r) } }
+            val buttons = clickableButtonsIn(bar)
+            val bounds = buttons.map { Rect().also { r -> it.getBoundsInScreen(r) } }
             val index = nthFromLeft(bounds.map { it.left }, position) ?: continue
             if (!bounds[index].isEmpty && rects.size < MAX_SHIELDS) rects += bounds[index]
         }
@@ -412,6 +414,40 @@ class BlockerService : AccessibilityService() {
 
     private fun Rect.toBox() = Box(left, top, right, bottom)
     private fun Box.toRect() = Rect(left, top, right, bottom)
+
+    /**
+     * Die Knöpfe einer Leiste: die äußersten antippbaren, sichtbaren Elemente darin – egal wie
+     * tief sie verschachtelt sind (bei YouTube liegen sie nicht direkt unter `pivot_bar`).
+     */
+    private fun clickableButtonsIn(bar: AccessibilityNodeInfo): List<AccessibilityNodeInfo> {
+        val result = ArrayList<AccessibilityNodeInfo>()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        for (i in 0 until bar.childCount) {
+            try {
+                bar.getChild(i)
+            } catch (_: RuntimeException) {
+                null
+            }?.let(queue::add)
+        }
+        var visited = 0
+        while (queue.isNotEmpty() && visited < 200) {
+            val n = queue.removeFirst()
+            visited++
+            if (!n.isVisibleToUser) continue
+            if (n.isClickable) {
+                result += n
+                continue
+            }
+            for (i in 0 until n.childCount) {
+                try {
+                    n.getChild(i)
+                } catch (_: RuntimeException) {
+                    null
+                }?.let(queue::add)
+            }
+        }
+        return result
+    }
 
     private fun shieldParams(rect: Rect) = WindowManager.LayoutParams(
         rect.width(),
@@ -495,6 +531,18 @@ class BlockerService : AccessibilityService() {
             visited++
             val shortsHeading = app == TargetApp.YOUTUBE &&
                 (ShortsShelf.isShortsHeading(n.text) || ShortsShelf.isShortsHeading(n.contentDescription))
+            // Unsichtbares nur, wenn es für die Erkennung zählt – sonst wird die Diagnose zu lang.
+            val relevantHidden = n.viewIdResourceName?.let { id -> isRuleElement(stripIdPrefix(id)) } ?: false
+            if (!n.isVisibleToUser && !relevantHidden) {
+                for (i in 0 until n.childCount) {
+                    try {
+                        n.getChild(i)
+                    } catch (_: RuntimeException) {
+                        null
+                    }?.let(queue::add)
+                }
+                continue
+            }
             (n.viewIdResourceName ?: if (shortsHeading) "(ohne Namen)" else null)?.let {
                 n.getBoundsInScreen(r)
                 val flags = buildList {
@@ -521,6 +569,12 @@ class BlockerService : AccessibilityService() {
             appendLine("--- Bildschirm ${diagnosisShots.size + 1} (${app.label}, nach $seconds s) erkannt als: $classified")
             lines.forEach { appendLine(it) }
         }
+    }
+
+    private fun isRuleElement(id: String): Boolean {
+        val patterns = Rules.igReelViewer + Rules.igReelsPage + Rules.igDmThread + Rules.ytShortsPlayer +
+            Rules.igTabBar + Rules.igReelsTab
+        return patterns.any { id.contains(it) }
     }
 
     private fun finishDiagnosisIfDue() {
