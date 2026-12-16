@@ -44,7 +44,9 @@ Obtainium prüft GitHub und zeigt neue Versionen an → **Aktualisieren**. Einst
   nur das Ändern der Regeln (2 Minuten warten) – diese Sperre lässt sich in den Regeln ausschalten.
 - **Nach Instagram-/YouTube-Updates** kann die Erkennung aussetzen. Dann im Reiter **Diagnose**
   den betroffenen Bildschirm erfassen und das Ergebnis schicken.
-- **Release starten:** Satz „jetzt neues release“ – den Rest macht die Entwicklung.
+- **Release starten:** Satz „jetzt neues release“ – die Entwicklung bereitet alles vor. Danach auf
+  GitHub: **Actions → „Release (Android)“ → „Run workflow“ → grüner Knopf**. Nach ca. 5 Minuten ist
+  die neue Version unter *Releases* und in Obtainium.
 
 ## Konten / Freischaltungen
 
