@@ -175,7 +175,7 @@ fun RulesPage(store: Store, resumed: Boolean) {
     }
 
     PageColumn {
-        UnlockTile(store, editable, now, resumed)
+        UnlockTile(store, settings.lockRules, editable, now, resumed)
 
         TargetApp.entries.forEach { app ->
             val r = settings.rulesFor(app)
@@ -241,12 +241,24 @@ fun RulesPage(store: Store, resumed: Boolean) {
             Text("Spätes Scrollen nach Mitternacht zählt so noch zum Vortag.", style = TeType.body, color = te.muted)
         }
 
+        Section("rules_lock", "Regeln sperren", store, defaultExpanded = false) {
+            ToggleRow(
+                "Ändern nur nach Wartezeit",
+                settings.lockRules,
+                // Einschalten geht immer (strenger), Ausschalten nur, wenn die Regeln gerade offen sind.
+                enabled = editable || !settings.lockRules,
+                onChange = { update(settings.copy(lockRules = it)) },
+                subtitle = "Zum Ändern musst du ${formatMinSec(Store.UNLOCK_WAIT_SECONDS.toLong())} Minuten warten. " +
+                    "Schützt davor, Limits spontan zu lockern.",
+            )
+        }
+
         BackupSection(store, editable) { settings = it }
     }
 }
 
 @Composable
-private fun UnlockTile(store: Store, editable: Boolean, now: Long, resumed: Boolean) {
+private fun UnlockTile(store: Store, lockRules: Boolean, editable: Boolean, now: Long, resumed: Boolean) {
     val te = LocalTe.current
     var counting by remember { mutableStateOf(false) }
     var remaining by remember { mutableIntStateOf(Store.UNLOCK_WAIT_SECONDS) }
@@ -269,9 +281,13 @@ private fun UnlockTile(store: Store, editable: Boolean, now: Long, resumed: Bool
     Tile(highlighted = !editable) {
         if (editable) {
             val until = store.settingsUnlockedUntil
-            Label("Regeln offen", color = te.signal)
+            Label(if (lockRules) "Regeln offen" else "Regeln nicht gesperrt", color = te.signal)
             Text(
-                if (until > now) "Noch ${formatMinSec((until - now) / 1000)} änderbar." else "Einrichtung: alles frei änderbar.",
+                when {
+                    !lockRules -> "Sperre ist aus – du kannst alles jederzeit ändern."
+                    until > now -> "Noch ${formatMinSec((until - now) / 1000)} änderbar."
+                    else -> "Einrichtung: alles frei änderbar."
+                },
                 style = TeType.body,
                 color = te.text,
             )

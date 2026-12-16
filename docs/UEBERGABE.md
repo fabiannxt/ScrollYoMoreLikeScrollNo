@@ -35,7 +35,7 @@ Obtainium prüft GitHub und zeigt neue Versionen an → **Aktualisieren**. Einst
 - **Kein Internet:** Die App hat keine Internet-Berechtigung. Das siehst du in den App-Infos unter
   Berechtigungen.
 - **Ausschalten geht** über die Android-Einstellungen (Bedienungshilfen). Die App selbst erschwert
-  nur das Ändern der Regeln (2 Minuten warten).
+  nur das Ändern der Regeln (2 Minuten warten) – diese Sperre lässt sich in den Regeln ausschalten.
 - **Nach Instagram-/YouTube-Updates** kann die Erkennung aussetzen. Dann im Reiter **Diagnose**
   den betroffenen Bildschirm erfassen und das Ergebnis schicken.
 - **Release starten:** Satz „jetzt neues release“ – den Rest macht die Entwicklung.

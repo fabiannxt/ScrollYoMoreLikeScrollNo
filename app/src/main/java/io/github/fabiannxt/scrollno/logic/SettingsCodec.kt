@@ -22,6 +22,7 @@ object SettingsCodec {
         p["grantMinutes"] = s.grantMinutes.toString()
         p["sentence"] = s.sentence
         p["resetHour"] = s.resetHour.toString()
+        p["lockRules"] = s.lockRules.toString()
         val w = StringWriter()
         p.store(w, "ScrollNo Einstellungen")
         // Zeitstempel-Kommentarzeile entfernen, damit gleiche Einstellungen gleichen Text ergeben.
@@ -47,6 +48,7 @@ object SettingsCodec {
             grantMinutes = p.int("grantMinutes") ?: d.grantMinutes,
             sentence = p.getProperty("sentence") ?: d.sentence,
             resetHour = p.int("resetHour") ?: d.resetHour,
+            lockRules = p.bool("lockRules") ?: d.lockRules,
         ).sanitized()
     }
 

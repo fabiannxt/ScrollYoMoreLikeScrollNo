@@ -37,6 +37,10 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 19. 15 Minuten nach dem ersten Einschalten: Reiter **Regeln** → „Regeln gesperrt“, Schalter grau.
 20. „Entsperren“ → 2 Minuten Countdown. Seite verlassen und zurück → beginnt von vorn.
 21. Nach Ablauf → „Noch 10:00 änderbar“, Schalter bedienbar.
+21a. Regeln → „Regeln sperren“ → Schalter aus → oben steht „Regeln nicht gesperrt“, alles jederzeit änderbar,
+     auch nach Neustart der App.
+21b. Schalter wieder an → ist die Einrichtungszeit vorbei und die 10 Minuten abgelaufen, sind die Regeln
+     wieder gesperrt; der Schalter lässt sich dann erst nach dem Entsperren wieder ausschalten.
 
 ## F. Sicherung
 22. Regeln → Sicherung → „Als Datei speichern“ → Datei ablegen → Hinweis „Sicherung gespeichert“.

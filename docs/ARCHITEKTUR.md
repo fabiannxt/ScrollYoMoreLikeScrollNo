@@ -8,7 +8,7 @@ app/src/main/java/io/github/fabiannxt/scrollno/
 │   ├── Model.kt            Apps, Einstellungen, Hürden-Arten, Grenzen
 │   ├── ScreenClassifier.kt Erkennt aus Element-Namen: Reels-Tab, Reel-Player, Chat, Shorts-Player
 │   ├── ShortVideoPolicy.kt Entscheidet erlauben/blocken (inkl. „Reel aus dem Chat“)
-│   ├── Limits.kt           Tageswechsel, Zugang (Limit/Freigabe/Sperre), Satzvergleich, Einfüge-Erkennung
+│   ├── Limits.kt           Tageswechsel, Zugang (Limit/Freigabe/Sperre), Regeln änderbar?, Satzvergleich, Einfüge-Erkennung
 │   └── SettingsCodec.kt    Einstellungen ↔ Text (Speicher + Sicherungsdatei)
 ├── data/Store.kt     SharedPreferences: Einstellungen, Minuten pro Tag, Freigaben, Entsperr-Zeit, Diagnose
 ├── service/BlockerService.kt   Bedienungshilfe: beobachtet, zählt, blockt, zeigt Hürde

@@ -32,6 +32,8 @@ data class Settings(
     val sentence: String = DEFAULT_SENTENCE,
     /** Ab dieser Stunde beginnt ein neuer Tag (Zähler auf null). */
     val resetHour: Int = 4,
+    /** Regeln nur nach einer Wartezeit änderbar (Schutz vor spontanem Lockern). */
+    val lockRules: Boolean = true,
 ) {
     fun rulesFor(app: TargetApp): AppRules = when (app) {
         TargetApp.INSTAGRAM -> instagram

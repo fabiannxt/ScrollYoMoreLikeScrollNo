@@ -6,6 +6,7 @@ import io.github.fabiannxt.scrollno.logic.Settings
 import io.github.fabiannxt.scrollno.logic.SettingsCodec
 import io.github.fabiannxt.scrollno.logic.TargetApp
 import io.github.fabiannxt.scrollno.logic.dayKey
+import io.github.fabiannxt.scrollno.logic.rulesEditable
 import java.time.ZoneId
 
 /**
@@ -68,15 +69,9 @@ class Store private constructor(private val prefs: SharedPreferences) {
         get() = prefs.getLong(K_FIRST_START, 0)
         set(v) = prefs.edit().putLong(K_FIRST_START, v).apply()
 
-    /**
-     * Einstellungen sind frei änderbar, solange die Einrichtung läuft
-     * (Dienst noch nie aktiv oder erst vor kurzem eingeschaltet) – danach nur nach der Wartezeit.
-     */
-    fun settingsEditable(now: Long): Boolean {
-        val first = firstServiceStart
-        if (first == 0L || now - first < SETUP_GRACE_MS) return true
-        return settingsUnlockedUntil > now
-    }
+    /** Siehe [rulesEditable]: Sperre aus, Einrichtung läuft oder gerade entsperrt. */
+    fun settingsEditable(now: Long): Boolean =
+        rulesEditable(settings.lockRules, firstServiceStart, settingsUnlockedUntil, now, SETUP_GRACE_MS)
 
     // ---------- Diagnose ----------
 

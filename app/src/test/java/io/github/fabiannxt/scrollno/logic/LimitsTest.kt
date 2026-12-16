@@ -74,8 +74,30 @@ class LimitsTest {
             grantMinutes = 10,
             sentence = "Ein Satz mit Umlauten: äöü ß = ok",
             resetHour = 5,
+            lockRules = false,
         )
         assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
+    }
+
+    @Test
+    fun rulesLockCanBeSwitchedOff() {
+        val grace = 15 * 60_000L
+        val first = 1_000_000L
+        val later = first + grace + 1
+        // Sperre an, Einrichtung vorbei, nicht entsperrt → gesperrt
+        assertFalse(rulesEditable(true, first, 0, later, grace))
+        // Sperre aus → immer frei
+        assertTrue(rulesEditable(false, first, 0, later, grace))
+        // Einrichtung läuft noch bzw. Dienst nie gelaufen → frei
+        assertTrue(rulesEditable(true, first, 0, first + 60_000, grace))
+        assertTrue(rulesEditable(true, 0, 0, later, grace))
+        // gerade entsperrt → frei
+        assertTrue(rulesEditable(true, first, later + 1, later, grace))
+    }
+
+    @Test
+    fun oldBackupWithoutLockSettingKeepsLockOn() {
+        assertTrue(SettingsCodec.decode("format=scrollno-settings-1")!!.lockRules)
     }
 
     @Test

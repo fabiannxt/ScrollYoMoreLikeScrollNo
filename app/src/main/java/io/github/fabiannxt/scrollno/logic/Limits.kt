@@ -18,6 +18,14 @@ fun nextResetAt(epochMs: Long, zone: ZoneId, resetHour: Int): Long {
     return reset.toInstant().toEpochMilli()
 }
 
+/**
+ * Dürfen die Regeln gerade geändert werden?
+ * Frei, wenn die Sperre aus ist, während der Einrichtung (Dienst noch nie gelaufen oder erst
+ * vor kurzem eingeschaltet) oder solange ein Entsperren gilt.
+ */
+fun rulesEditable(lockRules: Boolean, firstServiceStart: Long, unlockedUntil: Long, now: Long, setupGraceMs: Long): Boolean =
+    !lockRules || firstServiceStart == 0L || now - firstServiceStart < setupGraceMs || unlockedUntil > now
+
 sealed interface Access {
     data object Allowed : Access
     data class NeedsHurdle(val mode: HurdleMode) : Access

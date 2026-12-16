@@ -8,7 +8,7 @@
 - YouTube: Shorts sind gesperrt.
 - Tageslimit für Instagram und YouTube, einzeln einstellbar.
 - Wenn das Limit erreicht ist: warten, einen Satz abtippen oder Sperre bis morgen – du wählst.
-- Regeln sind gesperrt und lassen sich nur nach einer Wartezeit ändern.
+- Regeln sind gesperrt und lassen sich nur nach einer Wartezeit ändern – die Sperre kannst du in den Regeln ausschalten.
 - Keine Internetverbindung, keine Werbung, kein Tracking.
 
 ### Einzelheiten
@@ -22,6 +22,8 @@
 - Nach geschaffter Hürde ist die App für eine einstellbare Zeit frei (Standard 5 Minuten).
 - In den ersten 15 Minuten nach dem Einschalten sind die Regeln frei änderbar, danach mit 2 Minuten
   Wartezeit für 10 Minuten.
+- Sperre der Regeln abschaltbar (Regeln → „Regeln sperren“). Einschalten geht jederzeit, Ausschalten nur,
+  wenn die Regeln gerade offen sind.
 - Sicherung der Regeln als Datei (speichern und laden).
 - Diagnose: erfasst die Element-Namen eines Bildschirms zum Weitergeben, falls die Erkennung nach
   einem App-Update nicht mehr klappt.
