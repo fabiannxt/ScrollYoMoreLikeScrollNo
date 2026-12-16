@@ -1,8 +1,11 @@
 name: Release (Android)
 
+# Start: entweder Tag „vX.Y.Z“ pushen oder auf GitHub unter Actions → „Release (Android)“ →
+# „Run workflow“. Beim Knopf wird die Version aus app/build.gradle.kts genommen und der Tag hier angelegt.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,6 +16,23 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+
+      - name: Version bestimmen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+            TAG="v$VERSION"
+            if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::Release $TAG gibt es schon. Erst die Version in app/build.gradle.kts erhöhen."
+              exit 1
+            fi
+          fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "Release: $TAG"
 
       - uses: actions/setup-java@v5
         with:
@@ -49,11 +69,11 @@ jobs:
             echo "::error::Die APK enthält die INTERNET-Berechtigung."
             exit 1
           fi
-          cp "$APK" "ScrollNo-${GITHUB_REF_NAME}.apk"
+          cp "$APK" "ScrollNo-${TAG}.apk"
 
       - name: Änderungen aus CHANGELOG holen
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${TAG#v}"
           awk -v v="## [$VERSION]" 'index($0, v)==1 {on=1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then echo "Siehe CHANGELOG.md" > notes.md; fi
           rm -f "$RUNNER_TEMP/release.jks"
@@ -62,5 +82,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "ScrollNo-${GITHUB_REF_NAME}.apk" \
-            --title "ScrollNo ${GITHUB_REF_NAME}" --notes-file notes.md
+          gh release create "$TAG" "ScrollNo-${TAG}.apk" \
+            --target "$GITHUB_SHA" --title "ScrollNo ${TAG}" --notes-file notes.md

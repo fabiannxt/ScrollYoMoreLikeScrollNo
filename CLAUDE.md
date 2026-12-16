@@ -29,7 +29,9 @@ Absprachen für dieses Projekt. Neue Absprachen mit Datum unten ergänzen.
   `versionCode` bei jedem Release um 1 erhöhen.
 - **Release:** wenn die Besitzerin „jetzt neues release“ sagt: Version in `app/build.gradle.kts`
   erhöhen, CHANGELOG-Abschnitt „Unveröffentlicht“ in Version mit Datum umwandeln, UEBERGABE
-  aktualisieren, committen, Tag `vX.Y.Z` pushen → `release.yml` baut, signiert, veröffentlicht.
+  aktualisieren, committen. Dann Tag `vX.Y.Z` pushen – **oder**, weil Tag-Pushes aus der
+  Claude-Sitzung nicht durchgehen (16.12.2026): die Besitzerin startet auf GitHub Actions →
+  „Release (Android)“ → „Run workflow“. `release.yml` baut, signiert, legt Tag + Release an.
   Die letzte Änderung vor dem Tag darf nicht nur `.github/workflows/` betreffen.
 - **Signaturschlüssel** nur als GitHub-Secrets (`SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
   `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`), nie im Repository.
