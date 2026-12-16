@@ -43,8 +43,19 @@ Wischen (nach 1,5 s Aufbauzeit) beendet die Erlaubnis.
 
 ## Shorts aus YouTube-Playlists
 
-Wie „Reel aus dem Chat“: Öffnet sich der Shorts-Player innerhalb von 4 s nach einer Playlist,
-ist er erlaubt – inklusive Weiterwischen, bis man den Player verlässt.
+Playlists haben kein eigenes Merkmal. Erlaubt ist der Shorts-Player, wenn er innerhalb von 4 s
+nach dem ausgewählten Reiter „Du“ (`you_tab_border`) aufgeht – inklusive Weiterwischen.
+
+## Sperrflächen nach Position
+
+Wenn ein Knopf keinen Namen hat (YouTube-Shorts-Knopf), wird er über die Leiste
+(`Rules.shieldByPosition`, z. B. `pivot_bar` → Platz 1 von links) gefunden.
+
+## Instagram „Gefolgt“ (`FollowingFeedStarter`)
+
+Kommt Instagram nach vorne und die Startseite ist sichtbar (`main_feed_action_bar` +
+`action_bar_title_view`): Titel antippen → im Menü den obersten `context_menu_item` antippen.
+Keine Texte; gibt nach 4 s auf.
 
 ## Warum kein Internet
 

@@ -185,8 +185,21 @@ fun RulesPage(store: Store, resumed: Boolean) {
                     r.blockShortVideos,
                     editable,
                     { update(settings.withRules(app, r.copy(blockShortVideos = it))) },
-                    subtitle = if (app == TargetApp.INSTAGRAM) "Reels, die dir jemand im Chat schickt, gehen trotzdem." else null,
+                    subtitle = if (app == TargetApp.INSTAGRAM) {
+                        "Reels, die dir jemand im Chat schickt, gehen trotzdem."
+                    } else {
+                        "Shorts, die du im Bereich „Du“ öffnest (z. B. aus Playlists), gehen trotzdem."
+                    },
                 )
+                if (app == TargetApp.INSTAGRAM) {
+                    ToggleRow(
+                        "Mit „Gefolgt“ öffnen",
+                        settings.instagramFollowingFeed,
+                        editable,
+                        { update(settings.copy(instagramFollowingFeed = it)) },
+                        subtitle = "Beim Öffnen von Instagram wird statt „Für dich“ der Feed der Leute gezeigt, denen du folgst.",
+                    )
+                }
                 ToggleRow("Tageslimit", r.limitEnabled, editable, { update(settings.withRules(app, r.copy(limitEnabled = it))) })
                 if (r.limitEnabled) {
                     Stepper(

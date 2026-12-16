@@ -75,6 +75,7 @@ class LimitsTest {
             sentence = "Ein Satz mit Umlauten: äöü ß = ok",
             resetHour = 5,
             lockRules = false,
+            instagramFollowingFeed = false,
         )
         assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
     }

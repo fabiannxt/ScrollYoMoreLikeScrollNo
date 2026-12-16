@@ -23,6 +23,7 @@ object SettingsCodec {
         p["sentence"] = s.sentence
         p["resetHour"] = s.resetHour.toString()
         p["lockRules"] = s.lockRules.toString()
+        p["instagramFollowingFeed"] = s.instagramFollowingFeed.toString()
         val w = StringWriter()
         p.store(w, "ScrollNo Einstellungen")
         // Zeitstempel-Kommentarzeile entfernen, damit gleiche Einstellungen gleichen Text ergeben.
@@ -49,6 +50,7 @@ object SettingsCodec {
             sentence = p.getProperty("sentence") ?: d.sentence,
             resetHour = p.int("resetHour") ?: d.resetHour,
             lockRules = p.bool("lockRules") ?: d.lockRules,
+            instagramFollowingFeed = p.bool("instagramFollowingFeed") ?: d.instagramFollowingFeed,
         ).sanitized()
     }
 

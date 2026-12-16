@@ -19,7 +19,18 @@
 - Vorbereitet: Sperrflächen auch für YouTube (Shorts-Knopf, Shorts-Reihe) und Shorts aus Playlists
   erlauben – wird aktiv, sobald die Diagnose die Element-Namen von YouTube zeigt.
 
+- Instagram öffnet direkt mit „Gefolgt“ statt „Für dich“ (abschaltbar in den Regeln).
+- YouTube: Der Shorts-Knopf unten ist abgedunkelt und lässt sich nicht mehr antippen.
+- YouTube: Shorts, die du im Bereich „Du“ öffnest (z. B. aus Playlists), sind erlaubt.
+
 ### Einzelheiten
+- „Gefolgt“: beim Öffnen von Instagram auf den Titel tippen, dann den obersten Menü-Eintrag – ohne
+  Texte zu lesen (die Einträge haben keine eigenen Namen, „Gefolgt“ steht oben). Nur einmal pro Öffnen.
+- YouTube-Shorts-Knopf hat keinen eigenen Namen → Sperrfläche nach Position (2. Knopf in `pivot_bar`).
+- YouTube-Playlists haben kein eigenes Merkmal → erlaubt sind Shorts, die bis 4 s nach dem
+  ausgewählten Reiter „Du“ (`you_tab_border`) geöffnet werden. Das schließt den Verlauf dort ein.
+- Shorts-Kacheln auf der YouTube-Startseite haben keine Element-Namen; dort bleibt es beim schnellen
+  Zurückspringen.
 - Sperrflächen allgemein: mehrere Flächen je App (`Rules.shieldIds`), wandern beim Scrollen mit.
 - YouTube: Shorts, die aus einer Playlist geöffnet werden, sind erlaubt – auch Weiterwischen
   (`Rules.ytPlaylist`, noch leer).

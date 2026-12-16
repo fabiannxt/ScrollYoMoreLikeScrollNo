@@ -34,6 +34,8 @@ data class Settings(
     val resetHour: Int = 4,
     /** Regeln nur nach einer Wartezeit änderbar (Schutz vor spontanem Lockern). */
     val lockRules: Boolean = true,
+    /** Instagram beim Öffnen direkt auf „Gefolgt“ stellen statt „Für dich“. */
+    val instagramFollowingFeed: Boolean = true,
 ) {
     fun rulesFor(app: TargetApp): AppRules = when (app) {
         TargetApp.INSTAGRAM -> instagram

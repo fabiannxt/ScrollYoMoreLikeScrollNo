@@ -19,8 +19,16 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 8. Im selben Reel nach oben wischen (nächstes Reel) → springt zurück in den Chat.
 9. Nochmal ein Reel im Chat antippen → läuft wieder.
 
+## B2. Instagram „Gefolgt“
+9a. Instagram ganz schließen (aus „Zuletzt verwendet“ wischen) und öffnen → nach kurzem Moment wird
+    automatisch „Gefolgt“ angezeigt (oben Pfeil zurück).
+9b. Zurück zur Startseite → bleibt „Für dich“ (wird nur beim Öffnen umgeschaltet).
+9c. Regeln → Instagram → „Mit „Gefolgt“ öffnen“ aus → Instagram öffnet wieder normal.
+
 ## C. YouTube-Shorts
-10. YouTube öffnen → unten auf **Shorts** → springt zurück, Hinweis „Shorts sind aus“.
+10. YouTube öffnen → unten der **Shorts-Knopf** (2. von links) ist abgedunkelt; Antippen → nichts
+    öffnet sich, Hinweis „Shorts sind aus“. Die anderen Knöpfe funktionieren normal.
+10a. Reiter **Du** → Playlist mit Shorts → Short antippen → läuft, Weiterwischen geht auch.
 11. Auf der Startseite ein Short aus der Shorts-Reihe antippen → springt zurück.
 12. Ein normales Video öffnen → läuft normal.
 

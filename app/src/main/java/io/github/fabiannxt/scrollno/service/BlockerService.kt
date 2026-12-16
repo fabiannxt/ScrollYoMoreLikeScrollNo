@@ -23,6 +23,9 @@ import io.github.fabiannxt.scrollno.logic.Access
 import io.github.fabiannxt.scrollno.logic.BlockAction
 import io.github.fabiannxt.scrollno.logic.BlockGate
 import io.github.fabiannxt.scrollno.logic.Decision
+import io.github.fabiannxt.scrollno.logic.FollowingFeedStarter
+import io.github.fabiannxt.scrollno.logic.StarterStep
+import io.github.fabiannxt.scrollno.logic.nthFromLeft
 import io.github.fabiannxt.scrollno.logic.GateResult
 import io.github.fabiannxt.scrollno.logic.Rules
 import io.github.fabiannxt.scrollno.logic.ScreenClassifier
@@ -54,6 +57,10 @@ class BlockerService : AccessibilityService() {
     private lateinit var windows: WindowManager
     private val policy = ShortVideoPolicy()
     private val gate = BlockGate()
+    private val followingStarter = FollowingFeedStarter()
+
+    /** Welche beobachtete App zuletzt vorne war (null = keine) – um „gerade geöffnet“ zu erkennen. */
+    private var lastForeground: TargetApp? = null
 
     private var settings = Settings()
     private var pendingApp: TargetApp? = null
@@ -92,6 +99,7 @@ class BlockerService : AccessibilityService() {
             if (ticks % 5 == 0) settings = store.settings
 
             val app = foregroundApp()
+            noteForeground(app)
             if (app != shieldApp) removeShields()
             if (app != null) {
                 if (pendingApp != app) flushUsage()
@@ -115,6 +123,15 @@ class BlockerService : AccessibilityService() {
         }
     }
 
+    /** Merkt sich die vordere App; kommt Instagram gerade nach vorne, „Gefolgt“-Start vorbereiten. */
+    private fun noteForeground(app: TargetApp?) {
+        if (app == lastForeground) return
+        lastForeground = app
+        if (app == TargetApp.INSTAGRAM && settings.instagramFollowingFeed) {
+            followingStarter.onAppOpened(SystemClock.elapsedRealtime())
+        }
+    }
+
     private fun foregroundApp(): TargetApp? =
         if (power.isInteractive) TargetApp.fromPackage(activePackage()) else null
 
@@ -134,6 +151,7 @@ class BlockerService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (!::store.isInitialized) return
         val app = TargetApp.fromPackage(event.packageName) ?: return
+        noteForeground(app)
         if (!checkLimit(app)) return
 
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && app == TargetApp.INSTAGRAM) {
@@ -175,9 +193,11 @@ class BlockerService : AccessibilityService() {
         val blockOn = settings.rulesFor(app).blockShortVideos
         if (blockOn) updateShields(app, root) else removeShields()
         if (store.diagnosisArmed) recordDiagnosis(app, root)
-        if (!blockOn) return
 
         val snapshot = snapshotOf(root)
+        if (app == TargetApp.INSTAGRAM && settings.instagramFollowingFeed) startFollowingFeed(app, snapshot)
+        if (!blockOn) return
+
         val screen = ScreenClassifier.classify(app, snapshot)
         val now = SystemClock.elapsedRealtime()
         val verdict = policy.onScreen(app, screen, now)
@@ -231,6 +251,29 @@ class BlockerService : AccessibilityService() {
         }
     }
 
+    /** Instagram: beim Öffnen auf „Gefolgt“ umschalten (Titel tippen → oberster Menü-Eintrag). */
+    private fun startFollowingFeed(app: TargetApp, snapshot: ScreenSnapshot) {
+        when (followingStarter.onScreen(snapshot.viewIds, SystemClock.elapsedRealtime())) {
+            StarterStep.NOTHING -> Unit
+            StarterStep.TAP_TITLE -> {
+                clickById("${app.packageName}:id/${Rules.IG_FEED_TITLE}")
+                scheduleInspection(app, MENU_WAIT_MS)
+            }
+            StarterStep.TAP_FIRST_MENU_ITEM -> clickTopmost("${app.packageName}:id/${Rules.IG_MENU_ITEM}")
+        }
+    }
+
+    /** Tippt das oberste sichtbare Element mit diesem Namen an (ohne Text zu lesen). */
+    private fun clickTopmost(fullId: String): Boolean = try {
+        val r = Rect()
+        rootInActiveWindow?.findAccessibilityNodeInfosByViewId(fullId)
+            ?.filter { it.isVisibleToUser }
+            ?.minByOrNull { n -> n.getBoundsInScreen(r); r.top }
+            ?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+    } catch (_: RuntimeException) {
+        false
+    }
+
     private fun act(app: TargetApp, verdict: Verdict) {
         val done = when (verdict.action) {
             BlockAction.GO_HOME_TAB -> clickById("${app.packageName}:id/${Rules.IG_HOME_TAB}")
@@ -281,6 +324,23 @@ class BlockerService : AccessibilityService() {
                 val r = Rect().also { n.getBoundsInScreen(it) }
                 if (!r.isEmpty && rects.size < MAX_SHIELDS) rects += r
             }
+        }
+        for ((barId, position) in Rules.shieldByPosition[app].orEmpty()) {
+            val bar = try {
+                root.findAccessibilityNodeInfosByViewId("${app.packageName}:id/$barId")?.firstOrNull { it.isVisibleToUser }
+            } catch (_: RuntimeException) {
+                null
+            } ?: continue
+            val children = (0 until bar.childCount).mapNotNull {
+                try {
+                    bar.getChild(it)
+                } catch (_: RuntimeException) {
+                    null
+                }
+            }.filter { it.isVisibleToUser }
+            val bounds = children.map { Rect().also { r -> it.getBoundsInScreen(r) } }
+            val index = nthFromLeft(bounds.map { it.left }, position) ?: continue
+            if (!bounds[index].isEmpty && rects.size < MAX_SHIELDS) rects += bounds[index]
         }
         if (rects.isEmpty()) {
             removeShields()
@@ -457,6 +517,7 @@ class BlockerService : AccessibilityService() {
         private const val INSPECTION_INTERVAL_MS = 250L
         private const val CONFIRM_DELAY_MS = 200L
         private const val SHIELD_FOLLOW_MS = 80L
+        private const val MENU_WAIT_MS = 300L
         private const val MAX_SHIELDS = 8
         private const val MAX_NODES = 2_500
         private const val DIAGNOSIS_WINDOW_MS = 15_000L

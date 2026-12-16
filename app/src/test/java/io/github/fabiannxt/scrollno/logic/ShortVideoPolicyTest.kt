@@ -90,11 +90,27 @@ class ShortVideoPolicyTest {
         assertEquals(Decision.BLOCK, p.onScreen(yt, Screen.SHORTS_PLAYER, 32_000).decision)
     }
 
+    /** Element-Namen aus der Diagnose vom 16.12.2026 (YouTube 21.49). */
     @Test
-    fun youtubePlaylistNeedsKnownElementNames() {
-        val s = ScreenSnapshot(setOf("playlist_header_test"))
-        assertEquals(Screen.OTHER, ScreenClassifier.classifyYouTube(s, emptyList()))
-        assertEquals(Screen.YT_PLAYLIST, ScreenClassifier.classifyYouTube(s, listOf("playlist_header")))
+    fun youtubeYouTabCountsAsPlaylistArea() {
+        val home = ScreenSnapshot(setOf("pivot_bar", "results", "home_tabs_bar"), setOf("image", "text"))
+        val you = ScreenSnapshot(setOf("pivot_bar", "results", "you_tab_border"), setOf("you_tab_border", "pivot_bar_thumbnail"))
+        val shorts = ScreenSnapshot(
+            setOf("pivot_bar", "reel_recycler", "reel_watch_player"),
+            fullscreenIds = setOf("reel_recycler", "reel_watch_player", "reel_player_page_container"),
+        )
+        assertEquals(Screen.OTHER, ScreenClassifier.classify(TargetApp.YOUTUBE, home))
+        assertEquals(Screen.YT_PLAYLIST, ScreenClassifier.classify(TargetApp.YOUTUBE, you))
+        assertEquals(Screen.SHORTS_PLAYER, ScreenClassifier.classify(TargetApp.YOUTUBE, shorts))
+        // nur sichtbar, aber nicht ausgewählt → zählt nicht
+        assertEquals(Screen.OTHER, ScreenClassifier.classifyYouTube(ScreenSnapshot(setOf("you_tab_border")), listOf("you_tab_border")))
+    }
+
+    @Test
+    fun shortsButtonIsSecondFromLeft() {
+        // Knöpfe in beliebiger Reihenfolge gemeldet: Home(0), Shorts(200), +(400), Du(800)
+        assertEquals(3, nthFromLeft(listOf(400, 800, 0, 200), 1))
+        assertEquals(null, nthFromLeft(listOf(0), 1))
     }
 
     @Test

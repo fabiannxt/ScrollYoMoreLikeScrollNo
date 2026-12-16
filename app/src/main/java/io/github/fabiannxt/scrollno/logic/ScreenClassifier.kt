@@ -31,7 +31,7 @@ enum class Screen {
     /** YouTube: der Shorts-Player ist offen. */
     SHORTS_PLAYER,
 
-    /** YouTube: eine Playlist ist offen (Shorts von dort sind erlaubt). */
+    /** YouTube: der Bereich „Du“ (Playlists, Verlauf) ist offen – Shorts von dort sind erlaubt. */
     YT_PLAYLIST,
 
     OTHER,
@@ -59,20 +59,42 @@ object Rules {
     )
 
     /**
-     * YouTube: Elemente einer geöffneten Playlist. Noch leer – wird mit den Namen aus der
-     * Diagnose der Besitzerin befüllt (Stand 16.12.2026).
+     * YouTube: Playlists haben kein eigenes Merkmal (Diagnose 16.12.2026, YouTube 21.49).
+     * Erkennbar ist nur der ausgewählte Reiter „Du“, in dem die Playlists liegen.
+     * Geprüft wird gegen die **ausgewählten** Elemente.
      */
-    val ytPlaylist: List<String> = emptyList()
+    val ytPlaylist: List<String> = listOf("you_tab_border")
 
     /**
      * Elemente, über die eine Sperrfläche gelegt wird (Antippen bewirkt nichts).
-     * Exakte Element-Namen. YouTube: noch leer, bis die Diagnose die Namen von
-     * Shorts-Knopf und Shorts-Reihe zeigt.
+     * Exakte Element-Namen.
      */
     val shieldIds: Map<TargetApp, List<String>> = mapOf(
         TargetApp.INSTAGRAM to listOf("clips_tab"),
         TargetApp.YOUTUBE to emptyList(),
     )
+
+    /**
+     * Sperrflächen nach Position, wenn der Knopf selbst keinen Namen hat:
+     * Element-Name der Leiste → Platz von links (0 = ganz links).
+     * YouTube: Shorts ist der zweite Knopf in der unteren Leiste `pivot_bar`.
+     */
+    val shieldByPosition: Map<TargetApp, List<Pair<String, Int>>> = mapOf(
+        TargetApp.INSTAGRAM to emptyList(),
+        TargetApp.YOUTUBE to listOf("pivot_bar" to 1),
+    )
+
+    /** Instagram-Startseite („Für dich“) – alle diese Elemente sichtbar (Diagnose 16.12.2026). */
+    val igHomeFeed = listOf("main_feed_action_bar", "action_bar_title_view")
+
+    /** Instagram: Titel oben auf der Startseite, öffnet das Menü „Gefolgt / Favoriten“. */
+    const val IG_FEED_TITLE = "action_bar_title_view"
+
+    /** Instagram: Eintrag im aufklappenden Menü (ohne eigenen Namen je Eintrag). */
+    const val IG_MENU_ITEM = "context_menu_item"
+
+    /** Instagram: Startseiten-Knopf unten (zeigt: Hauptbildschirm mit Tab-Leiste ist da). */
+    const val IG_FEED_TAB = "feed_tab"
 
     /** Instagram: Element, auf das man tippt, um zur Startseite zu kommen. */
     const val IG_HOME_TAB = "feed_tab"
@@ -105,13 +127,17 @@ object ScreenClassifier {
     /** Mit wählbaren Playlist-Mustern (für Tests, solange die echten Namen fehlen). */
     fun classifyYouTube(s: ScreenSnapshot, playlistPatterns: List<String>): Screen = when {
         s.fullscreenIds.anyMatches(Rules.ytShortsPlayer) -> Screen.SHORTS_PLAYER
-        playlistPatterns.isNotEmpty() && s.viewIds.anyMatches(playlistPatterns) -> Screen.YT_PLAYLIST
+        playlistPatterns.isNotEmpty() && s.selectedIds.anyMatches(playlistPatterns) -> Screen.YT_PLAYLIST
         else -> Screen.OTHER
     }
 
     fun isReelPager(viewId: String?): Boolean =
         viewId != null && Rules.igReelPager.any { viewId.contains(it) }
 }
+
+/** Index des n-ten Elements von links (nach linker Kante), oder null, wenn es so viele nicht gibt. */
+fun nthFromLeft(lefts: List<Int>, n: Int): Int? =
+    lefts.withIndex().sortedBy { it.value }.getOrNull(n)?.index
 
 /** Füllt ein Element mit dieser Fläche den Bildschirm (mind. 60 %)? */
 fun isFullscreen(elementArea: Long, screenArea: Long): Boolean =
