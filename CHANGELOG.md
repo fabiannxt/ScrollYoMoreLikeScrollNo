@@ -24,6 +24,9 @@
 - „Regeln sperren“ ist jetzt standardmäßig aus.
 - Wischen zwischen Status, Regeln und Diagnose klappt überall, auch über Kacheln und Schaltern.
 - YouTube: Die Shorts-Reihe auf der Startseite ist abgedunkelt und lässt sich nicht antippen.
+- Status-Seite: Einrichtungs-Liste prüft selbst, was noch fehlt (eingeschränkte Einstellungen,
+  Blocker einschalten, Akku nicht einschränken) und führt mit einem Knopf an die richtige Stelle.
+  Warnt, wenn ScrollNo und ScrollNo Test gleichzeitig aktiv sind.
 - Instagram: Wischen Richtung Reels überspringt sie – von der Startseite geht es direkt zu den
   Nachrichten, von den Nachrichten direkt zur Startseite. Die Reels können dabei kurz zu sehen sein.
 - YouTube: Shorts-Knopf in der unteren Leiste wird jetzt zuverlässig gefunden und abgedunkelt.
@@ -35,6 +38,9 @@
 - YouTube: Shorts, die du im Bereich „Du“ öffnest (z. B. aus Playlists), sind erlaubt.
 
 ### Einzelheiten
+- Einrichtung: „Eingeschränkte Einstellungen“ über den App-Op `android:access_restricted_settings`
+  (wenn nicht feststellbar: gilt als erledigt, sobald der Blocker läuft); Akku über
+  `isIgnoringBatteryOptimizations`. Keine zusätzlichen Berechtigungen.
 - Reels beim Wischen: `REELS_PEEK` = Reels-Bereich (`clips_viewer_*`) sichtbar und untere Tab-Leiste
   sichtbar → ohne Bestätigung auf den Tab hinter den Reels (Startseite ↔ Nachrichten); danach 1,5 s
   keine weitere Aktion, damit Instagram in Ruhe umschalten kann. (Ein dunkler Vorhang wurde getestet und

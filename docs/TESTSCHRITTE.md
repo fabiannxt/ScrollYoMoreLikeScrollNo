@@ -3,10 +3,16 @@
 Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 
 ## A. Einrichtung
-1. ScrollNo öffnen → Reiter **Status** zeigt „Blocker ist aus“ mit zwei Knöpfen.
-2. „Bedienungshilfen öffnen“ → ScrollNo einschalten. Ist der Schalter grau: „App-Infos öffnen“ →
-   ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“ → zurück und einschalten.
-3. Zurück in ScrollNo → „Blocker ist aktiv“ mit orangem Punkt.
+1. ScrollNo frisch installiert öffnen → Reiter **Status** zeigt „Blocker ist aus“ und eine Liste
+   „0 von 3 erledigt“: Eingeschränkte Einstellungen, Blocker einschalten, Akku.
+2. Bei „Eingeschränkte Einstellungen zulassen“ → **App-Infos öffnen** → ⋮ oben rechts → zulassen →
+   zurück zu ScrollNo → Punkt ist abgehakt (spätestens nach Schritt 3).
+3. Bei „Blocker einschalten“ → **Bedienungshilfen öffnen** → ScrollNo – Blocker einschalten →
+   zurück → „Blocker ist aktiv“, Punkt abgehakt.
+3a. Bei „Akku nicht einschränken“ → **App-Infos öffnen** → Akku → „Nicht eingeschränkt“ → zurück →
+    abgehakt; oben steht „Eingerichtet“, die Liste verschwindet.
+3b. Zusätzlich „ScrollNo Test – Blocker“ einschalten → Warnung „Zwei Blocker aktiv“ erscheint
+    (in beiden Apps). Einen ausschalten → Warnung weg.
 
 ## B. Instagram-Reels
 3a. Instagram öffnen → **Startseite** lässt sich normal ansehen und scrollen, auch 1 Minute lang.

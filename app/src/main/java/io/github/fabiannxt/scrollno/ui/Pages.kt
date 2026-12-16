@@ -47,6 +47,10 @@ import io.github.fabiannxt.scrollno.data.Store
 import io.github.fabiannxt.scrollno.logic.HurdleMode
 import io.github.fabiannxt.scrollno.logic.Settings
 import io.github.fabiannxt.scrollno.logic.SettingsCodec
+import io.github.fabiannxt.scrollno.logic.SetupItem
+import io.github.fabiannxt.scrollno.logic.SetupState
+import io.github.fabiannxt.scrollno.logic.SetupStep
+import io.github.fabiannxt.scrollno.logic.setupItems
 import io.github.fabiannxt.scrollno.logic.TargetApp
 import io.github.fabiannxt.scrollno.service.BlockerService
 import kotlinx.coroutines.delay
@@ -93,27 +97,12 @@ fun StatusPage(store: Store) {
     val te = LocalTe.current
     val context = LocalContext.current
     val now = secondsTicker()
-    val enabled = remember(now) { BlockerService.isEnabled(context) }
+    val setup = remember(now) { SetupChecks.read(context) }
+    val enabled = setup.serviceEnabled
     val settings = remember(now) { store.settings }
 
     PageColumn {
-        Tile(highlighted = !enabled) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(10.dp).clip(CircleShape).background(if (enabled) te.signal else te.line))
-                Spacer(Modifier.size(10.dp))
-                Text(if (enabled) "Blocker ist aktiv" else "Blocker ist aus", style = TeType.title, color = te.text)
-            }
-            if (!enabled) {
-                Text(
-                    "Schalte ScrollNo unter „Bedienungshilfen“ ein. Falls der Schalter grau ist: zuerst in den " +
-                        "App-Infos oben rechts (⋮) „Eingeschränkte Einstellungen zulassen“ antippen.",
-                    style = TeType.body,
-                    color = te.text,
-                )
-                TeButton("Bedienungshilfen öffnen", signal = true) { openAccessibilitySettings(context) }
-                TeButton("App-Infos öffnen") { openAppInfo(context) }
-            }
-        }
+        SetupTile(setup)
 
         TargetApp.entries.forEach { app ->
             val rules = settings.rulesFor(app)
@@ -146,6 +135,77 @@ fun StatusPage(store: Store) {
             Text("Neuer Tag beginnt um ${settings.resetHour}:00 Uhr.", style = TeType.body, color = te.muted)
         }
     }
+}
+
+/**
+ * Einrichtung: Blocker-Status und alles, was noch fehlt – jeweils mit Knopf an die richtige Stelle.
+ * Ist alles erledigt, bleibt nur eine kleine Zeile.
+ */
+@Composable
+private fun SetupTile(setup: SetupState) {
+    val te = LocalTe.current
+    val context = LocalContext.current
+    val items = setupItems(setup)
+    val complete = items.all { it.done }
+    Tile(highlighted = !complete) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(if (setup.serviceEnabled) te.signal else te.line))
+            Spacer(Modifier.size(10.dp))
+            Text(
+                if (setup.serviceEnabled) "Blocker ist aktiv" else "Blocker ist aus",
+                style = TeType.title,
+                color = te.text,
+                modifier = Modifier.weight(1f),
+            )
+            Label(if (complete) "Eingerichtet" else "${items.count { it.done }} von ${items.size} erledigt")
+        }
+        if (!complete) {
+            items.forEach { item -> SetupRow(item) { openFor(context, item.step) } }
+        }
+    }
+}
+
+@Composable
+private fun SetupRow(item: SetupItem, onOpen: () -> Unit) {
+    val te = LocalTe.current
+    val (title, how, button) = when (item.step) {
+        SetupStep.ALLOW_RESTRICTED -> Triple(
+            "Eingeschränkte Einstellungen zulassen",
+            "App-Infos → ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“. Nötig, damit sich der Blocker einschalten lässt.",
+            "App-Infos öffnen",
+        )
+        SetupStep.ENABLE_SERVICE -> Triple(
+            "Blocker einschalten",
+            "Bedienungshilfen → Installierte Apps → ScrollNo – Blocker → einschalten.",
+            "Bedienungshilfen öffnen",
+        )
+        SetupStep.BATTERY_UNRESTRICTED -> Triple(
+            "Akku nicht einschränken",
+            "App-Infos → Akku → „Nicht eingeschränkt“. Sonst kann das Handy den Blocker schlafen legen.",
+            "App-Infos öffnen",
+        )
+        SetupStep.OTHER_VARIANT_ACTIVE -> Triple(
+            "Zwei Blocker aktiv",
+            "ScrollNo und ScrollNo Test sind beide eingeschaltet und greifen doppelt ein. Schalte einen davon aus.",
+            "Bedienungshilfen öffnen",
+        )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (item.done) "✓" else "○", style = TeType.title, color = if (item.done) te.signal else te.muted)
+            Spacer(Modifier.size(10.dp))
+            Text(title, style = TeType.bodyStrong, color = if (item.done) te.muted else te.text)
+        }
+        if (!item.done) {
+            Text(how, style = TeType.body, color = te.muted)
+            TeButton(button, signal = true, onClick = onOpen)
+        }
+    }
+}
+
+private fun openFor(context: Context, step: SetupStep) = when (step) {
+    SetupStep.ENABLE_SERVICE, SetupStep.OTHER_VARIANT_ACTIVE -> openAccessibilitySettings(context)
+    SetupStep.ALLOW_RESTRICTED, SetupStep.BATTERY_UNRESTRICTED -> openAppInfo(context)
 }
 
 fun openAccessibilitySettings(context: Context) {

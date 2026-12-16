@@ -68,6 +68,12 @@ Keine Texte; gibt nach 4 s auf.
 `INTERNET` wird im Manifest mit `tools:node="remove"` entfernt; die CI prüft die fertige APK
 mit `aapt2 dump permissions`.
 
+## Einrichtungs-Liste
+
+`logic/Setup.kt` baut aus dem Stand (`ui/SetupChecks.kt`) die Liste für die Status-Seite.
+Geprüft: Bedienungshilfe an, App-Op `android:access_restricted_settings`, Akku-Optimierung,
+ob die andere Variante (`.test` ↔ ohne) auch als Bedienungshilfe läuft.
+
 ## Test-Version
 
 Build-Typ `debug` hat `applicationIdSuffix = ".test"`, eigenen Namen („ScrollNo Test“) und
