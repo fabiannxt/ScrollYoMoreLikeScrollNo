@@ -25,8 +25,7 @@
 - Wischen zwischen Status, Regeln und Diagnose klappt überall, auch über Kacheln und Schaltern.
 - YouTube: Die Shorts-Reihe auf der Startseite ist abgedunkelt und lässt sich nicht antippen.
 - Instagram: Wischen Richtung Reels überspringt sie – von der Startseite geht es direkt zu den
-  Nachrichten, von den Nachrichten direkt zur Startseite. Ein kurzer dunkler Vorhang verdeckt die Reels
-  dabei.
+  Nachrichten, von den Nachrichten direkt zur Startseite. Die Reels können dabei kurz zu sehen sein.
 - YouTube: Shorts-Knopf in der unteren Leiste wird jetzt zuverlässig gefunden und abgedunkelt.
 - Diagnose: Beim Start wird das alte Ergebnis gelöscht; unwichtige unsichtbare Elemente fallen weg,
   damit das Ergebnis nicht abgeschnitten wird.
@@ -37,8 +36,9 @@
 
 ### Einzelheiten
 - Reels beim Wischen: `REELS_PEEK` = Reels-Bereich (`clips_viewer_*`) sichtbar und untere Tab-Leiste
-  sichtbar → ohne Bestätigung auf den Tab hinter den Reels (Startseite ↔ Nachrichten); 0,6 s Vorhang
-  (`TYPE_ACCESSIBILITY_OVERLAY`, fängt keine Berührungen ab).
+  sichtbar → ohne Bestätigung auf den Tab hinter den Reels (Startseite ↔ Nachrichten); danach 1,5 s
+  keine weitere Aktion, damit Instagram in Ruhe umschalten kann. (Ein dunkler Vorhang wurde getestet und
+  auf Wunsch wieder entfernt.)
   Scroll-Ereignisse in Instagram werden dafür alle 80 ms geprüft.
 - YouTube-Leiste: Knöpfe = äußerste antippbare Elemente in `pivot_bar`, egal wie tief verschachtelt.
 - Shorts-Reihe: einzige Stelle, an der Text angesehen wird – nur der Vergleich mit „Shorts“

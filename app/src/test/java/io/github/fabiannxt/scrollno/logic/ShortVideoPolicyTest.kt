@@ -155,8 +155,10 @@ class ShortVideoPolicyTest {
 
         val g = BlockGate()
         assertEquals(GateResult.ACT, g.onUrgent(0))
+        // während Instagram noch umschaltet: nicht nochmal eingreifen
         assertEquals(GateResult.NOTHING, g.onUrgent(300))
-        assertEquals(GateResult.ACT, g.onUrgent(800))
+        assertEquals(GateResult.NOTHING, g.onUrgent(1_200))
+        assertEquals(GateResult.ACT, g.onUrgent(1_600))
     }
 
     @Test

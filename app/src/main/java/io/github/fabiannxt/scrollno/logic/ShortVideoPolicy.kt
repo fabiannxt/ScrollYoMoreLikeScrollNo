@@ -168,7 +168,7 @@ class BlockGate(
     private var lastActionAt: Long? = null
 
     /** Dringend (Reels kommen beim Wischen ins Bild): sofort, nur kurze Pause gegen Doppel-Aktionen. */
-    fun onUrgent(now: Long, minGapMs: Long = 700): GateResult {
+    fun onUrgent(now: Long, minGapMs: Long = 1_500): GateResult {
         lastActionAt?.let { if (now - it < minGapMs) return GateResult.NOTHING }
         firstSeenAt = null
         lastActionAt = now
