@@ -25,6 +25,9 @@ enum class Screen {
     /** Instagram: ein Reel wird im Vollbild-Player angezeigt. */
     REEL_VIEWER,
 
+    /** Instagram: ein Reel, das jemand geschickt hat (Absender wird im Player angezeigt). */
+    REEL_FROM_CHAT,
+
     /** Instagram: ein Chat (Direktnachrichten) ist offen. */
     DM_THREAD,
 
@@ -46,6 +49,9 @@ object Rules {
     val igReelsTab = listOf("clips_tab")
     val igReelViewer = listOf("clips_viewer", "clips_video_container", "clips_media_component")
     val igDmThread = listOf("direct_thread", "row_thread_composer", "thread_composer", "direct_composer")
+
+    /** Im Reel-Player sichtbar, wenn das Reel im Chat geschickt wurde (Diagnose 16.12.2026). */
+    val igSentReelMarker = listOf("sender_username_or_fullname", "sender_profile_pic")
 
     /** Scroll-Ereignisse aus diesem Element bedeuten: zum nächsten Reel gewischt. */
     val igReelPager = listOf("clips_viewer_view_pager", "clips_viewer_pager")
@@ -116,6 +122,7 @@ object ScreenClassifier {
         val viewer = s.fullscreenIds.anyMatches(Rules.igReelViewer)
         return when {
             viewer && s.selectedIds.anyMatches(Rules.igReelsTab) -> Screen.REELS_TAB
+            viewer && s.viewIds.anyMatches(Rules.igSentReelMarker) -> Screen.REEL_FROM_CHAT
             viewer -> Screen.REEL_VIEWER
             s.viewIds.anyMatches(Rules.igDmThread) -> Screen.DM_THREAD
             else -> Screen.OTHER

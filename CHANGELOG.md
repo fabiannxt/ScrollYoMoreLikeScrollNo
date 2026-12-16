@@ -23,10 +23,17 @@
   dabei nichts, man fängt nur auf der gewählten Seite an.
 - „Regeln sperren“ ist jetzt standardmäßig aus.
 - Wischen zwischen Status, Regeln und Diagnose klappt überall, auch über Kacheln und Schaltern.
+- YouTube: Die Shorts-Reihe auf der Startseite ist abgedunkelt und lässt sich nicht antippen.
+- Instagram: Geschickte Reels werden zusätzlich am angezeigten Absender erkannt – zuverlässiger,
+  auch wenn man ein Reel aus einer Benachrichtigung öffnet.
 - YouTube: Der Shorts-Knopf unten ist abgedunkelt und lässt sich nicht mehr antippen.
 - YouTube: Shorts, die du im Bereich „Du“ öffnest (z. B. aus Playlists), sind erlaubt.
 
 ### Einzelheiten
+- Shorts-Reihe: einzige Stelle, an der Text angesehen wird – nur der Vergleich mit „Shorts“
+  (Absprache 16.12.2026). Fläche = erstes übergeordnetes Element der Überschrift, das die Kacheln enthält.
+- Geschickte Reels: `sender_username_or_fullname` / `sender_profile_pic` im Player → erlaubt;
+  Weiterwischen bleibt geblockt.
 - Wischen: eigene Erkennung vor den Inhalten (`PointerEventPass.Initial`); klar waagerecht und
   mind. 48 dp → blättern. Senkrechtes Scrollen und Tippen bleiben unberührt.
 - „Gefolgt“: beim Öffnen von Instagram auf den Titel tippen, dann den obersten Menü-Eintrag – ohne

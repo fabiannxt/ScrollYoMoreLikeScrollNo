@@ -84,6 +84,15 @@ class ShortVideoPolicy(
             Verdict.ALLOW
         }
 
+        // Absender sichtbar = sicher ein geschicktes Reel. Beim Öffnen erlauben; Wischschutz bleibt.
+        Screen.REEL_FROM_CHAT -> {
+            if (!inViewer) {
+                inViewer = true
+                allowedViewerSince = now
+            }
+            if (allowedViewerSince != null) Verdict.ALLOW else Verdict.block()
+        }
+
         Screen.REEL_VIEWER -> {
             if (!inViewer) {
                 inViewer = true

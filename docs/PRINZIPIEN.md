@@ -27,6 +27,8 @@ eines neuen Projekts einfügen und den Abschnitt „Projektsteckbrief“ anpasse
     Bedienungshilfe ständig mit, sonst kann er nichts blockieren. Keine Dauerbenachrichtigung,
     kein Vordergrund-Dienst.
   - Keine Ausnahme bei Datenschutz: Die App hat **keine Internet-Berechtigung**.
+  - 16.12.2026 – **Ein Wort lesen:** In YouTube prüft der Blocker, ob eine Überschrift genau
+    „Shorts“ lautet, um die Shorts-Reihe abzudecken. Kein anderer Text, nichts wird gespeichert.
 
 ---
 

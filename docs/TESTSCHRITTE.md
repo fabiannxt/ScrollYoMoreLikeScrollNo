@@ -18,6 +18,7 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 7. Einen **Chat** öffnen, in dem dir jemand ein Reel geschickt hat → Reel antippen → **läuft**.
 8. Im selben Reel nach oben wischen (nächstes Reel) → springt zurück in den Chat.
 9. Nochmal ein Reel im Chat antippen → läuft wieder.
+9-1. Ein geschicktes Reel über eine **Benachrichtigung** öffnen → läuft.
 
 ## B2. Instagram „Gefolgt“
 9a. Instagram ganz schließen (aus „Zuletzt verwendet“ wischen) und öffnen → nach kurzem Moment wird
@@ -30,7 +31,9 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 10. YouTube öffnen → unten der **Shorts-Knopf** (2. von links) ist abgedunkelt; Antippen → nichts
     öffnet sich, Hinweis „Shorts sind aus“. Die anderen Knöpfe funktionieren normal.
 10a. Reiter **Du** → Playlist mit Shorts → Short antippen → läuft, Weiterwischen geht auch.
-11. Auf der Startseite ein Short aus der Shorts-Reihe antippen → springt zurück.
+11. Startseite zur **Shorts-Reihe** scrollen → Reihe ist abgedunkelt, Antippen öffnet nichts,
+    Hinweis „Shorts sind aus“. Beim Scrollen wandert die Fläche mit; Videos darüber/darunter lassen
+    sich normal antippen.
 12. Ein normales Video öffnen → läuft normal.
 
 ## D. Tageslimit und Hürden

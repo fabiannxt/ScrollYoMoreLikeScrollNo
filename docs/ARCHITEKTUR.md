@@ -46,6 +46,12 @@ Wischen (nach 1,5 s Aufbauzeit) beendet die Erlaubnis.
 Playlists haben kein eigenes Merkmal. Erlaubt ist der Shorts-Player, wenn er innerhalb von 4 s
 nach dem ausgewählten Reiter „Du“ (`you_tab_border`) aufgeht – inklusive Weiterwischen.
 
+## Shorts-Reihe (einzige Text-Ausnahme)
+
+`ShortsShelf`: Knoten in YouTube, deren Text/Beschreibung genau „Shorts“ ist (nicht in `pivot_bar`),
+→ erstes übergeordnetes Element, das ≥ 3× so hoch, ≥ 80 % breit und nicht bildschirmfüllend ist
+→ Sperrfläche. Nichts wird gespeichert.
+
 ## Sperrflächen nach Position
 
 Wenn ein Knopf keinen Namen hat (YouTube-Shorts-Knopf), wird er über die Leiste

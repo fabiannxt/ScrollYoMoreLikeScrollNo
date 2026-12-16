@@ -22,7 +22,9 @@ import io.github.fabiannxt.scrollno.data.Store
 import io.github.fabiannxt.scrollno.logic.Access
 import io.github.fabiannxt.scrollno.logic.BlockAction
 import io.github.fabiannxt.scrollno.logic.BlockGate
+import io.github.fabiannxt.scrollno.logic.Box
 import io.github.fabiannxt.scrollno.logic.Decision
+import io.github.fabiannxt.scrollno.logic.ShortsShelf
 import io.github.fabiannxt.scrollno.logic.FollowingFeedStarter
 import io.github.fabiannxt.scrollno.logic.StarterStep
 import io.github.fabiannxt.scrollno.logic.nthFromLeft
@@ -342,6 +344,7 @@ class BlockerService : AccessibilityService() {
             val index = nthFromLeft(bounds.map { it.left }, position) ?: continue
             if (!bounds[index].isEmpty && rects.size < MAX_SHIELDS) rects += bounds[index]
         }
+        if (app == TargetApp.YOUTUBE) shortsShelfRects(root).forEach { if (rects.size < MAX_SHIELDS) rects += it }
         if (rects.isEmpty()) {
             removeShields()
             return
@@ -380,6 +383,35 @@ class BlockerService : AccessibilityService() {
             removeShields()
         }
     }
+
+    /**
+     * YouTube: Shorts-Reihen auf der Startseite. Die einzige Stelle, an der ScrollNo Text ansieht –
+     * nur der Vergleich „lautet die Überschrift genau ‚Shorts‘?“ (Absprache 16.12.2026).
+     * Der Shorts-Knopf unten (gleiches Wort) wird über die Lage in `pivot_bar` ausgeschlossen.
+     */
+    private fun shortsShelfRects(root: AccessibilityNodeInfo): List<Rect> = try {
+        val screen = Rect().also { root.getBoundsInScreen(it) }
+        val bar = root.findAccessibilityNodeInfosByViewId("${TargetApp.YOUTUBE.packageName}:id/pivot_bar")
+            ?.firstOrNull { it.isVisibleToUser }
+            ?.let { n -> Rect().also { n.getBoundsInScreen(it) } }
+        root.findAccessibilityNodeInfosByText("Shorts").orEmpty()
+            .filter { it.isVisibleToUser && (ShortsShelf.isShortsHeading(it.text) || ShortsShelf.isShortsHeading(it.contentDescription)) }
+            .mapNotNull { heading ->
+                val h = Rect().also { heading.getBoundsInScreen(it) }
+                if (bar != null && Rect.intersects(h, bar)) return@mapNotNull null
+                val ancestors = generateSequence(heading.parent) { it.parent }.take(8)
+                    .map { a -> Rect().also { a.getBoundsInScreen(it) } }.toList()
+                ShortsShelf.shelfArea(h.toBox(), ancestors.map { it.toBox() }, screen.toBox())?.toRect()
+            }
+            // nur der sichtbare Teil, nicht über die untere Leiste hinaus
+            .map { r -> if (bar != null && r.bottom > bar.top) Rect(r.left, r.top, r.right, bar.top) else r }
+            .filter { !it.isEmpty }
+    } catch (_: RuntimeException) {
+        emptyList()
+    }
+
+    private fun Rect.toBox() = Box(left, top, right, bottom)
+    private fun Box.toRect() = Rect(left, top, right, bottom)
 
     private fun shieldParams(rect: Rect) = WindowManager.LayoutParams(
         rect.width(),
@@ -461,9 +493,12 @@ class BlockerService : AccessibilityService() {
         while (queue.isNotEmpty() && visited < MAX_NODES) {
             val n = queue.removeFirst()
             visited++
-            n.viewIdResourceName?.let {
+            val shortsHeading = app == TargetApp.YOUTUBE &&
+                (ShortsShelf.isShortsHeading(n.text) || ShortsShelf.isShortsHeading(n.contentDescription))
+            (n.viewIdResourceName ?: if (shortsHeading) "(ohne Namen)" else null)?.let {
                 n.getBoundsInScreen(r)
                 val flags = buildList {
+                    if (shortsHeading) add("Shorts-Überschrift")
                     if (!n.isVisibleToUser) add("unsichtbar")
                     if (n.isVisibleToUser && isFullscreen(r.width().toLong() * r.height(), screenArea)) add("vollbild")
                     if (n.isSelected) add("ausgewählt")

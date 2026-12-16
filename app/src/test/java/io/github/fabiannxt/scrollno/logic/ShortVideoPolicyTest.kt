@@ -113,6 +113,25 @@ class ShortVideoPolicyTest {
         assertEquals(null, nthFromLeft(listOf(0), 1))
     }
 
+    /** Element-Namen aus der Chat-Diagnose vom 16.12.2026 (Instagram 459). */
+    @Test
+    fun sentReelIsRecognizedBySenderInfo() {
+        val viewer = setOf("clips_viewer_view_pager", "clips_viewer_container", "clips_video_container")
+        val sent = ScreenSnapshot(viewer + setOf("sender_username_or_fullname", "sender_profile_pic"), fullscreenIds = viewer)
+        val other = ScreenSnapshot(viewer + setOf("like_button"), fullscreenIds = viewer)
+        assertEquals(Screen.REEL_FROM_CHAT, ScreenClassifier.classify(ig, sent))
+        assertEquals(Screen.REEL_VIEWER, ScreenClassifier.classify(ig, other))
+        val dm = ScreenSnapshot(setOf("direct_thread_header", "row_thread_composer_edittext"))
+        assertEquals(Screen.DM_THREAD, ScreenClassifier.classify(ig, dm))
+
+        // auch ohne vorher gesehenen Chat erlaubt (z. B. aus einer Benachrichtigung geöffnet)
+        val p = ShortVideoPolicy()
+        assertEquals(Decision.ALLOW, p.onScreen(ig, Screen.REEL_FROM_CHAT, 10_000).decision)
+        // Wischen zum nächsten (fremden) Reel bleibt geblockt
+        assertEquals(Decision.BLOCK, p.onReelPagerScrolled(15_000).decision)
+        assertEquals(Decision.BLOCK, p.onScreen(ig, Screen.REEL_VIEWER, 15_100).decision)
+    }
+
     @Test
     fun youtubeShortsAlwaysBlocked() {
         val p = ShortVideoPolicy()

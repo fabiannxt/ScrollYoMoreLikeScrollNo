@@ -10,7 +10,8 @@ Absprachen für dieses Projekt. Neue Absprachen mit Datum unten ergänzen.
   kein Google Play Services, kein Firebase, kein Tracking, keine Absturzmelder.
 - **Bedienungshilfen-Dienst minimal:** nur Ereignisse aus Instagram und YouTube (`packageNames`),
   nur Element-Namen (`viewIdResourceName`) auswerten – **nie Texte oder Beschreibungen lesen,
-  loggen oder speichern**. Diagnose enthält nur Element-Namen, Versionen und Gerätetyp.
+  loggen oder speichern**. Einzige Ausnahme (16.12.2026): YouTube, Vergleich „lautet Text/Beschreibung
+  genau ‚Shorts‘?“ für die Shorts-Reihe (`ShortsShelf`). Nichts davon speichern. Diagnose enthält nur Element-Namen, Versionen und Gerätetyp.
 - **Daten bleiben lokal:** `allowBackup="false"`, `data_extraction_rules.xml`; eigene Sicherung als Datei.
 - **Keine bestehende Funktion entfernen** ohne ausdrückliches Okay. Vor jedem Commit im Diff prüfen.
 - **Testdaten immer künstlich**, keine persönlichen Daten in Logs, Commits, Tests.
@@ -44,6 +45,8 @@ Absprachen für dieses Projekt. Neue Absprachen mit Datum unten ergänzen.
   Limits je App in der App einstellbar.
 - 16.12.2026 – Design: TE-Stil wie BandPlan (kann sich noch ändern).
 - 16.12.2026 – Die Sperre der Regeln (2 Minuten warten) ist in den Regeln abschaltbar; Standard: **aus**.
+- 16.12.2026 – Ausnahme Texte: In YouTube darf geprüft werden, ob eine Überschrift genau „Shorts“ lautet
+  (für die Sperrfläche über der Shorts-Reihe). Kein anderer Text, nichts speichern.
 - 16.12.2026 – Instagram-Startseite wählbar („Für dich“ / „Gefolgt“, Standard „Gefolgt“); nichts wird gesperrt.
 
 ## Wenn die Erkennung nicht mehr klappt
