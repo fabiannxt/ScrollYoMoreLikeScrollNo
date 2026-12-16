@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ScrollNo</string>
+    <string name="service_label">ScrollNo – Blocker</string>
+    <string name="service_description">ScrollNo blockiert Reels in Instagram (außer denen, die dir jemand im Chat schickt) und Shorts in YouTube und achtet auf dein Tageslimit.\n\nDafür sieht ScrollNo nur, welcher Bildschirm in Instagram oder YouTube gerade offen ist – anhand technischer Element-Namen. Texte, Namen und Nachrichten werden nicht gelesen oder gespeichert. Andere Apps bekommt ScrollNo gar nicht zu sehen. Die App hat keinen Internetzugang.</string>
+</resources>

@@ -1,0 +1,55 @@
+# Testschritte (von Hand, auf dem Handy)
+
+Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
+
+## A. Einrichtung
+1. ScrollNo öffnen → Reiter **Status** zeigt „Blocker ist aus“ mit zwei Knöpfen.
+2. „Bedienungshilfen öffnen“ → ScrollNo einschalten. Ist der Schalter grau: „App-Infos öffnen“ →
+   ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“ → zurück und einschalten.
+3. Zurück in ScrollNo → „Blocker ist aktiv“ mit orangem Punkt.
+
+## B. Instagram-Reels
+4. Instagram öffnen → unten auf den **Reels-Tab** tippen → springt sofort zur Startseite zurück,
+   kurzer Hinweis „Reels sind aus“.
+5. Über die **Suche/Explore** ein Reel antippen → springt zurück.
+6. Im **Feed** auf ein Reel tippen (Vollbild) → springt zurück.
+7. Einen **Chat** öffnen, in dem dir jemand ein Reel geschickt hat → Reel antippen → **läuft**.
+8. Im selben Reel nach oben wischen (nächstes Reel) → springt zurück in den Chat.
+9. Nochmal ein Reel im Chat antippen → läuft wieder.
+
+## C. YouTube-Shorts
+10. YouTube öffnen → unten auf **Shorts** → springt zurück, Hinweis „Shorts sind aus“.
+11. Auf der Startseite ein Short aus der Shorts-Reihe antippen → springt zurück.
+12. Ein normales Video öffnen → läuft normal.
+
+## D. Tageslimit und Hürden
+(Für den Test im Reiter **Regeln** das Limit auf 5 Minuten stellen.)
+13. Instagram 5 Minuten benutzen → Status zeigt die Minuten, Punktreihe füllt sich.
+14. Nach 5 Minuten → Instagram geht zu, Hürden-Bildschirm erscheint.
+15. **Warten:** Countdown läuft; App wechseln und zurück → Countdown beginnt von vorn.
+    Nach Ablauf „Weiter“ → Instagram öffnet sich, Status zeigt „Freigabe noch …“.
+16. **Satz:** Regeln → Hürde „Satz“ → Satz einfügen versuchen → Hinweis „Bitte selbst tippen“.
+    Satz abtippen → „Weiter“ wird aktiv.
+17. **Sperre:** Regeln → Hürde „Sperre“ → Instagram öffnen → „Für heute ist Schluss“, kein Weiter.
+18. Zurück-Taste auf dem Hürden-Bildschirm → Startbildschirm (nicht Instagram).
+
+## E. Regeln sperren
+19. 15 Minuten nach dem ersten Einschalten: Reiter **Regeln** → „Regeln gesperrt“, Schalter grau.
+20. „Entsperren“ → 2 Minuten Countdown. Seite verlassen und zurück → beginnt von vorn.
+21. Nach Ablauf → „Noch 10:00 änderbar“, Schalter bedienbar.
+
+## F. Sicherung
+22. Regeln → Sicherung → „Als Datei speichern“ → Datei ablegen → Hinweis „Sicherung gespeichert“.
+23. Eine Einstellung ändern → „Aus Datei laden“ → Rückfrage „ersetzen?“ → alte Regeln wieder da.
+24. Eine beliebige andere Textdatei laden → „Das ist keine ScrollNo-Sicherung.“
+
+## G. Diagnose
+25. Reiter **Diagnose** → „Nächsten Bildschirm erfassen“ → Instagram öffnen → Hinweis „Diagnose erfasst“.
+26. Zurück zu ScrollNo → Ergebnis enthält nur Element-Namen (keine Namen von Personen, keine Texte).
+27. „Teilen“ öffnet das Teilen-Menü; „Löschen“ fragt nach und entfernt das Ergebnis.
+
+## H. Allgemein
+28. Hell- und Dunkel-Modus des Handys umschalten → keine weißen Flächen, alles lesbar.
+29. Auf-/Zugeklappte Abschnitte bleiben nach Neustart der App so.
+30. Zwischen Status, Regeln, Diagnose wischen; Zurück-Taste führt zu Status.
+31. App-Infos → Berechtigungen: **keine** Berechtigungen, kein Internet.

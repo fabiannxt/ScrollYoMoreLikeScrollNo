@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="te_bg">#121212</color>
+    <color name="te_signal">#FF5A1F</color>
+
+    <style name="Theme.ScrollNo" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/te_bg</item>
+        <item name="android:colorAccent">@color/te_signal</item>
+    </style>
+</resources>

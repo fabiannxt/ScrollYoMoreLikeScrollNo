@@ -1,0 +1,82 @@
+package io.github.fabiannxt.scrollno.logic
+
+/**
+ * Was ScrollNo vom Bildschirm einer beobachteten App sieht – bewusst nur die
+ * technischen Namen der Bildschirm-Elemente (z. B. „clips_viewer_view_pager“),
+ * niemals Texte, Namen oder Nachrichten.
+ *
+ * @param viewIds  Element-Namen ohne Paket-Präfix
+ * @param selectedIds Element-Namen von Elementen, die gerade „ausgewählt“ sind (z. B. der aktive Tab)
+ */
+data class ScreenSnapshot(
+    val viewIds: Set<String>,
+    val selectedIds: Set<String> = emptySet(),
+)
+
+enum class Screen {
+    /** Instagram: der Reels-Tab unten ist aktiv. */
+    REELS_TAB,
+
+    /** Instagram: ein Reel wird im Vollbild-Player angezeigt. */
+    REEL_VIEWER,
+
+    /** Instagram: ein Chat (Direktnachrichten) ist offen. */
+    DM_THREAD,
+
+    /** YouTube: der Shorts-Player ist offen. */
+    SHORTS_PLAYER,
+
+    OTHER,
+}
+
+/**
+ * Erkennungsregeln. Instagram und YouTube benennen ihre Elemente gelegentlich um –
+ * dann werden hier die Muster ergänzt (Diagnose in der App zeigt die aktuellen Namen).
+ * Es wird nach Teilstücken gesucht, damit kleine Umbenennungen nicht gleich alles brechen.
+ */
+object Rules {
+    val igReelsTab = listOf("clips_tab")
+    val igReelViewer = listOf("clips_viewer", "clips_video_container", "clips_media_component")
+    val igDmThread = listOf("direct_thread", "row_thread_composer", "thread_composer", "direct_composer")
+
+    /** Scroll-Ereignisse aus diesem Element bedeuten: zum nächsten Reel gewischt. */
+    val igReelPager = listOf("clips_viewer_view_pager", "clips_viewer_pager")
+
+    val ytShortsPlayer = listOf(
+        "reel_recycler",
+        "reel_player_page_container",
+        "reel_watch_player",
+        "reel_player_overlay",
+        "shorts_player",
+    )
+
+    /** Instagram: Element, auf das man tippt, um zur Startseite zu kommen. */
+    const val IG_HOME_TAB = "feed_tab"
+}
+
+object ScreenClassifier {
+
+    fun classify(app: TargetApp, snapshot: ScreenSnapshot): Screen = when (app) {
+        TargetApp.INSTAGRAM -> classifyInstagram(snapshot)
+        TargetApp.YOUTUBE -> classifyYouTube(snapshot)
+    }
+
+    private fun classifyInstagram(s: ScreenSnapshot): Screen = when {
+        s.selectedIds.anyMatches(Rules.igReelsTab) -> Screen.REELS_TAB
+        s.viewIds.anyMatches(Rules.igReelViewer) -> Screen.REEL_VIEWER
+        s.viewIds.anyMatches(Rules.igDmThread) -> Screen.DM_THREAD
+        else -> Screen.OTHER
+    }
+
+    private fun classifyYouTube(s: ScreenSnapshot): Screen =
+        if (s.viewIds.anyMatches(Rules.ytShortsPlayer)) Screen.SHORTS_PLAYER else Screen.OTHER
+
+    fun isReelPager(viewId: String?): Boolean =
+        viewId != null && Rules.igReelPager.any { viewId.contains(it) }
+}
+
+internal fun Set<String>.anyMatches(patterns: List<String>): Boolean =
+    any { id -> patterns.any { p -> id.contains(p) } }
+
+/** Entfernt das Paket-Präfix: „com.instagram.android:id/clips_tab“ → „clips_tab“. */
+fun stripIdPrefix(fullId: String): String = fullId.substringAfter(":id/", fullId)

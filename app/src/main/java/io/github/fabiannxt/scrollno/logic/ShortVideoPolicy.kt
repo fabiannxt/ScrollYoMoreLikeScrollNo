@@ -1,0 +1,90 @@
+package io.github.fabiannxt.scrollno.logic
+
+enum class Decision { ALLOW, BLOCK }
+
+/** Wie geblockt wird. */
+enum class BlockAction {
+    /** Zurück-Taste drücken. */
+    BACK,
+
+    /** Instagram: auf den Startseiten-Tab tippen (aus dem Reels-Tab heraus). */
+    GO_HOME_TAB,
+}
+
+data class Verdict(val decision: Decision, val action: BlockAction = BlockAction.BACK) {
+    companion object {
+        val ALLOW = Verdict(Decision.ALLOW)
+        fun block(action: BlockAction = BlockAction.BACK) = Verdict(Decision.BLOCK, action)
+    }
+}
+
+/**
+ * Entscheidet, ob ein Kurzvideo-Bildschirm erlaubt ist.
+ *
+ * Instagram: Reels sind nur erlaubt, wenn man sie **aus einem Chat** öffnet
+ * (also ein Reel, das jemand geschickt hat). Wischt man im Player zum nächsten
+ * Reel, ist das ein fremdes Reel → geblockt. Der Reels-Tab ist immer geblockt.
+ *
+ * YouTube: Der Shorts-Player ist immer geblockt.
+ *
+ * Reine Logik ohne Android – deshalb mit Unit-Tests abgesichert.
+ */
+class ShortVideoPolicy(
+    /** So lange nach dem letzten gesehenen Chat zählt ein geöffnetes Reel als „aus dem Chat“. */
+    private val dmWindowMs: Long = 4_000,
+    /** Scroll-Ereignisse direkt nach dem Öffnen zählen nicht als Wischen (Aufbau des Players). */
+    private val openGraceMs: Long = 1_500,
+) {
+    private var lastDmSeenAt: Long? = null
+    private var inViewer = false
+    private var allowedViewerSince: Long? = null
+
+    fun onScreen(app: TargetApp, screen: Screen, now: Long): Verdict = when (app) {
+        TargetApp.YOUTUBE ->
+            if (screen == Screen.SHORTS_PLAYER) Verdict.block() else Verdict.ALLOW
+
+        TargetApp.INSTAGRAM -> onInstagramScreen(screen, now)
+    }
+
+    private fun onInstagramScreen(screen: Screen, now: Long): Verdict = when (screen) {
+        Screen.REELS_TAB -> {
+            leaveViewer()
+            Verdict.block(BlockAction.GO_HOME_TAB)
+        }
+
+        Screen.DM_THREAD -> {
+            lastDmSeenAt = now
+            leaveViewer()
+            Verdict.ALLOW
+        }
+
+        Screen.REEL_VIEWER -> {
+            if (!inViewer) {
+                inViewer = true
+                val fromDm = lastDmSeenAt?.let { now - it <= dmWindowMs } ?: false
+                allowedViewerSince = if (fromDm) now else null
+            }
+            if (allowedViewerSince != null) Verdict.ALLOW else Verdict.block()
+        }
+
+        Screen.OTHER, Screen.SHORTS_PLAYER -> {
+            leaveViewer()
+            Verdict.ALLOW
+        }
+    }
+
+    /** Instagram: im Reel-Player wurde gewischt. */
+    fun onReelPagerScrolled(now: Long): Verdict {
+        val since = allowedViewerSince
+        if (!inViewer) return Verdict.ALLOW // Ereignis ohne erkannten Player: nichts tun
+        if (since != null && now - since <= openGraceMs) return Verdict.ALLOW
+        allowedViewerSince = null
+        // Der Chat wurde gerade benutzt → nach dem Blocken soll wieder ein Reel aus dem Chat gehen.
+        return Verdict.block()
+    }
+
+    private fun leaveViewer() {
+        inViewer = false
+        allowedViewerSince = null
+    }
+}

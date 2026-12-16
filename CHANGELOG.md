@@ -1,0 +1,28 @@
+# Änderungen
+
+## Unveröffentlicht
+
+### Kurz zusammengefasst
+- Erste Version von ScrollNo.
+- Instagram: Reels sind gesperrt – außer denen, die dir jemand im Chat schickt.
+- YouTube: Shorts sind gesperrt.
+- Tageslimit für Instagram und YouTube, einzeln einstellbar.
+- Wenn das Limit erreicht ist: warten, einen Satz abtippen oder Sperre bis morgen – du wählst.
+- Regeln sind gesperrt und lassen sich nur nach einer Wartezeit ändern.
+- Keine Internetverbindung, keine Werbung, kein Tracking.
+
+### Einzelheiten
+- Blocker als Bedienungshilfe; sieht nur Instagram und YouTube und dort nur technische Element-Namen.
+- Reels aus dem Chat: erlaubt, wenn sie kurz nach einem offenen Chat geöffnet werden. Wischt man zum
+  nächsten Reel, wird zurückgesprungen. Der Reels-Tab führt zurück zur Startseite.
+- Nutzungszeit wird pro Sekunde gezählt, nur bei eingeschaltetem Bildschirm. Neuer Tag ab einstellbarer
+  Uhrzeit (Standard 4:00 Uhr).
+- Hürde „Warten“: Wartezeit läuft nur, solange man auf dem Bildschirm bleibt.
+- Hürde „Satz abtippen“: Einfügen wird erkannt und zählt nicht.
+- Nach geschaffter Hürde ist die App für eine einstellbare Zeit frei (Standard 5 Minuten).
+- In den ersten 15 Minuten nach dem Einschalten sind die Regeln frei änderbar, danach mit 2 Minuten
+  Wartezeit für 10 Minuten.
+- Sicherung der Regeln als Datei (speichern und laden).
+- Diagnose: erfasst die Element-Namen eines Bildschirms zum Weitergeben, falls die Erkennung nach
+  einem App-Update nicht mehr klappt.
+- Hell- und Dunkel-Modus im TE-Stil.
