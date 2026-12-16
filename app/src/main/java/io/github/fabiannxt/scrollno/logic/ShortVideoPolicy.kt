@@ -25,7 +25,8 @@ data class Verdict(val decision: Decision, val action: BlockAction = BlockAction
  * (also ein Reel, das jemand geschickt hat). Wischt man im Player zum nächsten
  * Reel, ist das ein fremdes Reel → geblockt. Der Reels-Tab ist immer geblockt.
  *
- * YouTube: Der Shorts-Player ist immer geblockt.
+ * YouTube: Der Shorts-Player ist geblockt – außer er wurde **aus einer Playlist** geöffnet.
+ * Dann ist auch Weiterwischen erlaubt (das sind die nächsten Shorts der Playlist).
  *
  * Reine Logik ohne Android – deshalb mit Unit-Tests abgesichert.
  */
@@ -39,11 +40,36 @@ class ShortVideoPolicy(
     private var inViewer = false
     private var allowedViewerSince: Long? = null
 
-    fun onScreen(app: TargetApp, screen: Screen, now: Long): Verdict = when (app) {
-        TargetApp.YOUTUBE ->
-            if (screen == Screen.SHORTS_PLAYER) Verdict.block() else Verdict.ALLOW
+    private var lastPlaylistSeenAt: Long? = null
+    private var inShorts = false
+    private var shortsAllowed = false
 
+    fun onScreen(app: TargetApp, screen: Screen, now: Long): Verdict = when (app) {
+        TargetApp.YOUTUBE -> onYouTubeScreen(screen, now)
         TargetApp.INSTAGRAM -> onInstagramScreen(screen, now)
+    }
+
+    private fun onYouTubeScreen(screen: Screen, now: Long): Verdict = when (screen) {
+        Screen.SHORTS_PLAYER -> {
+            if (!inShorts) {
+                inShorts = true
+                shortsAllowed = lastPlaylistSeenAt?.let { now - it <= dmWindowMs } ?: false
+            }
+            if (shortsAllowed) Verdict.ALLOW else Verdict.block()
+        }
+
+        Screen.YT_PLAYLIST -> {
+            lastPlaylistSeenAt = now
+            inShorts = false
+            shortsAllowed = false
+            Verdict.ALLOW
+        }
+
+        else -> {
+            inShorts = false
+            shortsAllowed = false
+            Verdict.ALLOW
+        }
     }
 
     private fun onInstagramScreen(screen: Screen, now: Long): Verdict = when (screen) {
@@ -67,7 +93,7 @@ class ShortVideoPolicy(
             if (allowedViewerSince != null) Verdict.ALLOW else Verdict.block()
         }
 
-        Screen.OTHER, Screen.SHORTS_PLAYER -> {
+        Screen.OTHER, Screen.SHORTS_PLAYER, Screen.YT_PLAYLIST -> {
             leaveViewer()
             Verdict.ALLOW
         }

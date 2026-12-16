@@ -16,7 +16,13 @@
 - Behoben: Startseite, Nachrichten und Profil wurden fälschlich geblockt, und Instagram schloss sich
   („Zum Beenden erneut tippen“).
 
+- Vorbereitet: Sperrflächen auch für YouTube (Shorts-Knopf, Shorts-Reihe) und Shorts aus Playlists
+  erlauben – wird aktiv, sobald die Diagnose die Element-Namen von YouTube zeigt.
+
 ### Einzelheiten
+- Sperrflächen allgemein: mehrere Flächen je App (`Rules.shieldIds`), wandern beim Scrollen mit.
+- YouTube: Shorts, die aus einer Playlist geöffnet werden, sind erlaubt – auch Weiterwischen
+  (`Rules.ytPlaylist`, noch leer).
 - Erkennung zählt nur noch sichtbare Elemente; ein Reel-/Shorts-Player muss bildschirmfüllend sein.
   Instagram behält den Reels-Bildschirm unsichtbar im Hintergrund – das löste vorher Fehlalarme aus.
 - Vor dem Blocken wird nach 0,2 s nochmal geprüft; danach 2 s lang kein weiteres „Zurück“.

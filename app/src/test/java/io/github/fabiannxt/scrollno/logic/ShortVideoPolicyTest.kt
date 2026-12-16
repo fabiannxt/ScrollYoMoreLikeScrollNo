@@ -78,6 +78,26 @@ class ShortVideoPolicyTest {
     }
 
     @Test
+    fun youtubeShortsFromPlaylistAreAllowedIncludingSwiping() {
+        val p = ShortVideoPolicy()
+        val yt = TargetApp.YOUTUBE
+        p.onScreen(yt, Screen.YT_PLAYLIST, 1_000)
+        assertEquals(Decision.ALLOW, p.onScreen(yt, Screen.SHORTS_PLAYER, 2_000).decision)
+        // weiter in der Playlist wischen: bleibt erlaubt
+        assertEquals(Decision.ALLOW, p.onScreen(yt, Screen.SHORTS_PLAYER, 30_000).decision)
+        // raus und über die Startseite rein → geblockt
+        p.onScreen(yt, Screen.OTHER, 31_000)
+        assertEquals(Decision.BLOCK, p.onScreen(yt, Screen.SHORTS_PLAYER, 32_000).decision)
+    }
+
+    @Test
+    fun youtubePlaylistNeedsKnownElementNames() {
+        val s = ScreenSnapshot(setOf("playlist_header_test"))
+        assertEquals(Screen.OTHER, ScreenClassifier.classifyYouTube(s, emptyList()))
+        assertEquals(Screen.YT_PLAYLIST, ScreenClassifier.classifyYouTube(s, listOf("playlist_header")))
+    }
+
+    @Test
     fun youtubeShortsAlwaysBlocked() {
         val p = ShortVideoPolicy()
         assertEquals(Decision.BLOCK, p.onScreen(TargetApp.YOUTUBE, Screen.SHORTS_PLAYER, 0).decision)

@@ -29,8 +29,9 @@ app/src/main/java/io/github/fabiannxt/scrollno/
    den Startseiten-Tab.
    Ein „blocken“ muss sich nach 0,2 s bestätigen (`BlockGate`), danach 2 s Pause – nie doppelt „Zurück“.
    Gezählt werden nur sichtbare Elemente; Player müssen bildschirmfüllend sein (≥ 60 %).
-3. **Sperrfläche:** Über dem Instagram-Reels-Knopf (`clips_tab`) liegt ein
-   `TYPE_ACCESSIBILITY_OVERLAY`, der Antippen abfängt. Wird entfernt, sobald Instagram nicht vorne ist.
+3. **Sperrflächen:** Über den Elementen aus `Rules.shieldIds` (Instagram: `clips_tab`) liegt je ein
+   `TYPE_ACCESSIBILITY_OVERLAY`, der Antippen abfängt. Beim Scrollen alle 80 ms nachgeführt;
+   entfernt, sobald die App nicht mehr vorne ist.
 4. **Wisch-Ereignisse** im Reel-Player (Instagram) → `onReelPagerScrolled` → ein im Chat
    geöffnetes Reel darf nicht zum nächsten fremden Reel weitergewischt werden.
 
@@ -39,6 +40,11 @@ app/src/main/java/io/github/fabiannxt/scrollno/
 Der Player sieht gleich aus, egal woher man kommt. Darum merkt sich die Policy, wann zuletzt ein
 Chat zu sehen war. Öffnet sich der Player innerhalb von 4 Sekunden danach, ist er erlaubt.
 Wischen (nach 1,5 s Aufbauzeit) beendet die Erlaubnis.
+
+## Shorts aus YouTube-Playlists
+
+Wie „Reel aus dem Chat“: Öffnet sich der Shorts-Player innerhalb von 4 s nach einer Playlist,
+ist er erlaubt – inklusive Weiterwischen, bis man den Player verlässt.
 
 ## Warum kein Internet
 

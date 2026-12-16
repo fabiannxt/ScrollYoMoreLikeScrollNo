@@ -65,9 +65,10 @@ class BlockerService : AccessibilityService() {
     private var inspectionScheduled = false
     private var lastInspectionAt = 0L
 
-    /** Sperrfläche über dem Reels-Knopf von Instagram. */
-    private var shield: View? = null
-    private var shieldRect: Rect? = null
+    /** Sperrflächen (z. B. über dem Reels-Knopf von Instagram) und für welche App sie gelten. */
+    private val shields = ArrayList<View>()
+    private val shieldRects = ArrayList<Rect>()
+    private var shieldApp: TargetApp? = null
 
     /** Diagnose: mehrere Bildschirme über einige Sekunden sammeln. */
     private var diagnosisStartedAt = 0L
@@ -91,7 +92,7 @@ class BlockerService : AccessibilityService() {
             if (ticks % 5 == 0) settings = store.settings
 
             val app = foregroundApp()
-            if (app != TargetApp.INSTAGRAM) removeShield()
+            if (app != shieldApp) removeShields()
             if (app != null) {
                 if (pendingApp != app) flushUsage()
                 pendingApp = app
@@ -106,11 +107,11 @@ class BlockerService : AccessibilityService() {
         }
     }
 
-    /** Solange die Sperrfläche zu sehen ist, öfter prüfen, ob Instagram noch vorne ist. */
+    /** Solange Sperrflächen zu sehen sind, öfter prüfen, ob ihre App noch vorne ist. */
     private val shieldWatch = object : Runnable {
         override fun run() {
-            if (shield == null) return
-            if (foregroundApp() != TargetApp.INSTAGRAM) removeShield() else handler.postDelayed(this, 250)
+            if (shields.isEmpty()) return
+            if (foregroundApp() != shieldApp) removeShields() else handler.postDelayed(this, 250)
         }
     }
 
@@ -146,7 +147,9 @@ class BlockerService : AccessibilityService() {
                 policy.onReelPagerScrolled(SystemClock.elapsedRealtime())
             }
         }
-        scheduleInspection(app, INSPECTION_INTERVAL_MS)
+        // Beim Scrollen müssen Sperrflächen schnell mitwandern.
+        val fast = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && shields.isNotEmpty()
+        scheduleInspection(app, if (fast) SHIELD_FOLLOW_MS else INSPECTION_INTERVAL_MS)
     }
 
     /** Bildschirm höchstens alle 250 ms untersuchen (Inhalts-Ereignisse kommen sehr häufig). */
@@ -170,9 +173,7 @@ class BlockerService : AccessibilityService() {
         if (root.packageName?.toString() != app.packageName) return
 
         val blockOn = settings.rulesFor(app).blockShortVideos
-        if (app == TargetApp.INSTAGRAM) {
-            if (blockOn) updateShield(root) else removeShield()
-        }
+        if (blockOn) updateShields(app, root) else removeShields()
         if (store.diagnosisArmed) recordDiagnosis(app, root)
         if (!blockOn) return
 
@@ -259,76 +260,95 @@ class BlockerService : AccessibilityService() {
         false
     }
 
-    // ------------------------------------------------------------ Sperrfläche über dem Reels-Knopf
+    // ------------------------------------------------------------ Sperrflächen
 
     /**
-     * Legt eine Fläche über den Reels-Knopf, die das Antippen abfängt. So öffnet sich der
-     * Reels-Tab gar nicht erst. Braucht keine zusätzliche Berechtigung (Bedienungshilfen-Overlay).
+     * Legt Flächen über Knöpfe wie den Reels-Knopf, die das Antippen abfangen. So öffnet sich
+     * der Bildschirm gar nicht erst. Braucht keine zusätzliche Berechtigung (Bedienungshilfen-Overlay).
+     * Welche Elemente abgedeckt werden, steht in [Rules.shieldIds].
      */
-    private fun updateShield(root: AccessibilityNodeInfo) {
-        val tab = try {
-            root.findAccessibilityNodeInfosByViewId("${TargetApp.INSTAGRAM.packageName}:id/${Rules.IG_REELS_TAB}")
-                ?.firstOrNull { it.isVisibleToUser }
-        } catch (_: RuntimeException) {
-            null
-        }
-        if (tab == null) {
-            removeShield()
-            return
-        }
-        val rect = Rect().also { tab.getBoundsInScreen(it) }
-        if (rect.isEmpty) {
-            removeShield()
-            return
-        }
-        if (rect == shieldRect && shield != null) return
-
-        val params = WindowManager.LayoutParams(
-            rect.width(),
-            rect.height(),
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-            PixelFormat.TRANSLUCENT,
-        ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = rect.left
-            y = rect.top
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+    private fun updateShields(app: TargetApp, root: AccessibilityNodeInfo) {
+        val ids = Rules.shieldIds[app].orEmpty()
+        val rects = ArrayList<Rect>()
+        for (id in ids) {
+            val nodes = try {
+                root.findAccessibilityNodeInfosByViewId("${app.packageName}:id/$id")
+            } catch (_: RuntimeException) {
+                null
+            } ?: continue
+            for (n in nodes) {
+                if (!n.isVisibleToUser) continue
+                val r = Rect().also { n.getBoundsInScreen(it) }
+                if (!r.isEmpty && rects.size < MAX_SHIELDS) rects += r
             }
         }
+        if (rects.isEmpty()) {
+            removeShields()
+            return
+        }
+        if (shieldApp == app && rects == shieldRects) return
+        if (shieldApp != app) removeShields()
+
         try {
-            val view = shield
-            if (view == null) {
-                val v = View(this).apply {
-                    setBackgroundColor(SHIELD_COLOR)
-                    contentDescription = "Reels sind aus"
-                    setOnClickListener { showToast("Reels sind aus") }
+            // vorhandene Flächen weiterverwenden, fehlende hinzufügen, überzählige entfernen
+            rects.forEachIndexed { i, r ->
+                val params = shieldParams(r)
+                if (i < shields.size) {
+                    windows.updateViewLayout(shields[i], params)
+                } else {
+                    val v = View(this).apply {
+                        setBackgroundColor(SHIELD_COLOR)
+                        contentDescription = "${app.shortsLabel} sind aus"
+                        setOnClickListener { showToast("${app.shortsLabel} sind aus") }
+                    }
+                    windows.addView(v, params)
+                    shields += v
                 }
-                windows.addView(v, params)
-                shield = v
+            }
+            while (shields.size > rects.size) {
+                val v = shields.removeAt(shields.lastIndex)
+                windows.removeView(v)
+            }
+            shieldRects.clear()
+            shieldRects += rects
+            if (shieldApp != app) {
+                shieldApp = app
                 handler.removeCallbacks(shieldWatch)
                 handler.postDelayed(shieldWatch, 250)
-            } else {
-                windows.updateViewLayout(view, params)
             }
-            shieldRect = rect
         } catch (_: RuntimeException) {
-            removeShield()
+            removeShields()
         }
     }
 
-    private fun removeShield() {
-        val v = shield ?: return
-        shield = null
-        shieldRect = null
-        handler.removeCallbacks(shieldWatch)
-        try {
-            windows.removeView(v)
-        } catch (_: RuntimeException) {
+    private fun shieldParams(rect: Rect) = WindowManager.LayoutParams(
+        rect.width(),
+        rect.height(),
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT,
+    ).apply {
+        gravity = Gravity.TOP or Gravity.START
+        x = rect.left
+        y = rect.top
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
+    }
+
+    private fun removeShields() {
+        handler.removeCallbacks(shieldWatch)
+        shieldApp = null
+        shieldRects.clear()
+        shields.forEach {
+            try {
+                windows.removeView(it)
+            } catch (_: RuntimeException) {
+            }
+        }
+        shields.clear()
     }
 
     // ------------------------------------------------------------ Limit und Hürde
@@ -347,7 +367,7 @@ class BlockerService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastHurdleAt < 2_000) return
         lastHurdleAt = now
-        removeShield()
+        removeShields()
         performGlobalAction(GLOBAL_ACTION_HOME)
         startActivity(
             Intent(this, HurdleActivity::class.java)
@@ -428,7 +448,7 @@ class BlockerService : AccessibilityService() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        removeShield()
+        removeShields()
         if (::store.isInitialized) flushUsage()
         super.onDestroy()
     }
@@ -436,6 +456,8 @@ class BlockerService : AccessibilityService() {
     companion object {
         private const val INSPECTION_INTERVAL_MS = 250L
         private const val CONFIRM_DELAY_MS = 200L
+        private const val SHIELD_FOLLOW_MS = 80L
+        private const val MAX_SHIELDS = 8
         private const val MAX_NODES = 2_500
         private const val DIAGNOSIS_WINDOW_MS = 15_000L
         private const val MAX_DIAGNOSIS_SHOTS = 8

@@ -31,6 +31,9 @@ enum class Screen {
     /** YouTube: der Shorts-Player ist offen. */
     SHORTS_PLAYER,
 
+    /** YouTube: eine Playlist ist offen (Shorts von dort sind erlaubt). */
+    YT_PLAYLIST,
+
     OTHER,
 }
 
@@ -55,11 +58,25 @@ object Rules {
         "shorts_player",
     )
 
+    /**
+     * YouTube: Elemente einer geöffneten Playlist. Noch leer – wird mit den Namen aus der
+     * Diagnose der Besitzerin befüllt (Stand 16.12.2026).
+     */
+    val ytPlaylist: List<String> = emptyList()
+
+    /**
+     * Elemente, über die eine Sperrfläche gelegt wird (Antippen bewirkt nichts).
+     * Exakte Element-Namen. YouTube: noch leer, bis die Diagnose die Namen von
+     * Shorts-Knopf und Shorts-Reihe zeigt.
+     */
+    val shieldIds: Map<TargetApp, List<String>> = mapOf(
+        TargetApp.INSTAGRAM to listOf("clips_tab"),
+        TargetApp.YOUTUBE to emptyList(),
+    )
+
     /** Instagram: Element, auf das man tippt, um zur Startseite zu kommen. */
     const val IG_HOME_TAB = "feed_tab"
 
-    /** Instagram: der Reels-Knopf unten – wird mit einer Sperrfläche abgedeckt. */
-    const val IG_REELS_TAB = "clips_tab"
 }
 
 object ScreenClassifier {
@@ -83,8 +100,14 @@ object ScreenClassifier {
         }
     }
 
-    private fun classifyYouTube(s: ScreenSnapshot): Screen =
-        if (s.fullscreenIds.anyMatches(Rules.ytShortsPlayer)) Screen.SHORTS_PLAYER else Screen.OTHER
+    private fun classifyYouTube(s: ScreenSnapshot): Screen = classifyYouTube(s, Rules.ytPlaylist)
+
+    /** Mit wählbaren Playlist-Mustern (für Tests, solange die echten Namen fehlen). */
+    fun classifyYouTube(s: ScreenSnapshot, playlistPatterns: List<String>): Screen = when {
+        s.fullscreenIds.anyMatches(Rules.ytShortsPlayer) -> Screen.SHORTS_PLAYER
+        playlistPatterns.isNotEmpty() && s.viewIds.anyMatches(playlistPatterns) -> Screen.YT_PLAYLIST
+        else -> Screen.OTHER
+    }
 
     fun isReelPager(viewId: String?): Boolean =
         viewId != null && Rules.igReelPager.any { viewId.contains(it) }
