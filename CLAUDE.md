@@ -47,6 +47,7 @@ Absprachen für dieses Projekt. Neue Absprachen mit Datum unten ergänzen.
 - 16.12.2026 – Die Sperre der Regeln (2 Minuten warten) ist in den Regeln abschaltbar; Standard: **aus**.
 - 16.12.2026 – Ausnahme Texte: In YouTube darf geprüft werden, ob eine Überschrift genau „Shorts“ lautet
   (für die Sperrfläche über der Shorts-Reihe). Kein anderer Text, nichts speichern.
+- 16.12.2026 – Instagram: Wischen Richtung Reels überspringt sie (Startseite ↔ Nachrichten).
 - 16.12.2026 – Instagram-Startseite wählbar („Für dich“ / „Gefolgt“, Standard „Gefolgt“); nichts wird gesperrt.
 
 ## Wenn die Erkennung nicht mehr klappt

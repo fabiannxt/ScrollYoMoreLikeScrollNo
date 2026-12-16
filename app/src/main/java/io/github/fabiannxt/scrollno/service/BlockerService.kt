@@ -284,6 +284,7 @@ class BlockerService : AccessibilityService() {
     }
 
     private fun act(app: TargetApp, verdict: Verdict) {
+        if (verdict.urgent) showCurtain()
         val done = when (verdict.action) {
             BlockAction.GO_HOME_TAB -> clickById("${app.packageName}:id/${Rules.IG_HOME_TAB}")
             BlockAction.GO_DIRECT_TAB -> clickById("${app.packageName}:id/${Rules.IG_DIRECT_TAB}")
@@ -298,6 +299,52 @@ class BlockerService : AccessibilityService() {
         if (now - lastToastAt < 3_000) return
         lastToastAt = now
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    }
+
+    // ------------------------------------------------------------ Vorhang
+
+    private var curtain: View? = null
+    private val removeCurtain = Runnable { hideCurtain() }
+
+    /**
+     * Dunkler Vorhang über den ganzen Bildschirm für einen Moment, damit man beim Überspringen
+     * die Reels nicht sieht. Fängt keine Berührungen ab.
+     */
+    private fun showCurtain() {
+        handler.removeCallbacks(removeCurtain)
+        if (curtain == null) {
+            val params = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.OPAQUE,
+            ).apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                }
+            }
+            try {
+                val v = View(this).apply { setBackgroundColor(CURTAIN_COLOR) }
+                windows.addView(v, params)
+                curtain = v
+            } catch (_: RuntimeException) {
+                curtain = null
+            }
+        }
+        handler.postDelayed(removeCurtain, CURTAIN_MS)
+    }
+
+    private fun hideCurtain() {
+        val v = curtain ?: return
+        curtain = null
+        try {
+            windows.removeView(v)
+        } catch (_: RuntimeException) {
+        }
     }
 
     /** Tippt auf ein Element – oder auf das nächste antippbare Element darüber. */
@@ -598,6 +645,7 @@ class BlockerService : AccessibilityService() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         removeShields()
+        hideCurtain()
         if (::store.isInitialized) flushUsage()
         super.onDestroy()
     }
@@ -607,6 +655,8 @@ class BlockerService : AccessibilityService() {
         private const val CONFIRM_DELAY_MS = 200L
         private const val SHIELD_FOLLOW_MS = 80L
         private const val MENU_WAIT_MS = 300L
+        private const val CURTAIN_MS = 600L
+        private const val CURTAIN_COLOR = 0xFF121212.toInt()
         private const val MAX_SHIELDS = 8
         private const val MAX_NODES = 2_500
         private const val DIAGNOSIS_WINDOW_MS = 15_000L

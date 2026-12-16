@@ -96,9 +96,12 @@ class ShortVideoPolicy(
             Verdict.block(lastTabAction)
         }
 
+        // Reels liegen beim Wischen zwischen Startseite und Nachrichten → überspringen:
+        // von der Startseite weiter zu den Nachrichten, von den Nachrichten weiter zur Startseite.
         Screen.REELS_PEEK -> {
             leaveViewer()
-            Verdict.block(lastTabAction, urgent = true)
+            val skipTo = if (lastTabAction == BlockAction.GO_DIRECT_TAB) BlockAction.GO_HOME_TAB else BlockAction.GO_DIRECT_TAB
+            Verdict.block(skipTo, urgent = true)
         }
 
         Screen.DM_THREAD -> {

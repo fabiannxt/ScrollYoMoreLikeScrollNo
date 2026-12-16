@@ -142,15 +142,16 @@ class ShortVideoPolicyTest {
         assertEquals(Screen.REEL_FROM_CHAT, ScreenClassifier.classify(ig, ScreenSnapshot(viewer + "sender_profile_pic", fullscreenIds = viewer)))
 
         val p = ShortVideoPolicy()
-        // von den Nachrichten aus gewischt → zurück zu den Nachrichten
+        // Wunsch 16.12.2026: Reels überspringen.
+        // von den Nachrichten Richtung Reels gewischt → weiter zur Startseite
         p.onScreen(ig, Screen.OTHER, 0, selectedIds = setOf("direct_tab", "tab_icon"))
         val v = p.onScreen(ig, Screen.REELS_PEEK, 100)
         assertEquals(Decision.BLOCK, v.decision)
-        assertEquals(BlockAction.GO_DIRECT_TAB, v.action)
+        assertEquals(BlockAction.GO_HOME_TAB, v.action)
         assertTrue(v.urgent)
-        // von der Startseite aus → zurück zur Startseite
+        // von der Startseite Richtung Reels → weiter zu den Nachrichten
         p.onScreen(ig, Screen.OTHER, 1_000, selectedIds = setOf("feed_tab"))
-        assertEquals(BlockAction.GO_HOME_TAB, p.onScreen(ig, Screen.REELS_PEEK, 1_100).action)
+        assertEquals(BlockAction.GO_DIRECT_TAB, p.onScreen(ig, Screen.REELS_PEEK, 1_100).action)
 
         val g = BlockGate()
         assertEquals(GateResult.ACT, g.onUrgent(0))
