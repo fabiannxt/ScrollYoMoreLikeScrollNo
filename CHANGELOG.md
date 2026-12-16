@@ -11,7 +11,19 @@
 - Regeln sind gesperrt und lassen sich nur nach einer Wartezeit ändern – die Sperre kannst du in den Regeln ausschalten.
 - Keine Internetverbindung, keine Werbung, kein Tracking.
 
+- Test-Version aus Android Studio heißt „ScrollNo Test“ und läuft neben der echten App.
+- Instagram: Der Reels-Knopf unten ist abgedunkelt und lässt sich nicht mehr antippen.
+- Behoben: Startseite, Nachrichten und Profil wurden fälschlich geblockt, und Instagram schloss sich
+  („Zum Beenden erneut tippen“).
+
 ### Einzelheiten
+- Erkennung zählt nur noch sichtbare Elemente; ein Reel-/Shorts-Player muss bildschirmfüllend sein.
+  Instagram behält den Reels-Bildschirm unsichtbar im Hintergrund – das löste vorher Fehlalarme aus.
+- Vor dem Blocken wird nach 0,2 s nochmal geprüft; danach 2 s lang kein weiteres „Zurück“.
+- Sperrfläche über dem Reels-Knopf (Bedienungshilfen-Overlay, keine zusätzliche Berechtigung);
+  verschwindet, sobald Instagram nicht mehr vorne ist.
+- Diagnose sammelt jetzt 15 Sekunden lang bis zu 8 verschiedene Bildschirme, mit Merkmalen
+  (unsichtbar, vollbild, ausgewählt, antippbar).
 - Blocker als Bedienungshilfe; sieht nur Instagram und YouTube und dort nur technische Element-Namen.
 - Reels aus dem Chat: erlaubt, wenn sie kurz nach einem offenen Chat geöffnet werden. Wischt man zum
   nächsten Reel, wird zurückgesprungen. Der Reels-Tab führt zurück zur Startseite.

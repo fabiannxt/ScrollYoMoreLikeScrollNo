@@ -4,21 +4,27 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings as AndroidSettings
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
 import io.github.fabiannxt.scrollno.data.Store
 import io.github.fabiannxt.scrollno.logic.Access
 import io.github.fabiannxt.scrollno.logic.BlockAction
+import io.github.fabiannxt.scrollno.logic.BlockGate
 import io.github.fabiannxt.scrollno.logic.Decision
+import io.github.fabiannxt.scrollno.logic.GateResult
 import io.github.fabiannxt.scrollno.logic.Rules
-import io.github.fabiannxt.scrollno.logic.Screen
 import io.github.fabiannxt.scrollno.logic.ScreenClassifier
 import io.github.fabiannxt.scrollno.logic.ScreenSnapshot
 import io.github.fabiannxt.scrollno.logic.Settings
@@ -26,6 +32,7 @@ import io.github.fabiannxt.scrollno.logic.ShortVideoPolicy
 import io.github.fabiannxt.scrollno.logic.TargetApp
 import io.github.fabiannxt.scrollno.logic.Verdict
 import io.github.fabiannxt.scrollno.logic.accessFor
+import io.github.fabiannxt.scrollno.logic.isFullscreen
 import io.github.fabiannxt.scrollno.logic.stripIdPrefix
 import io.github.fabiannxt.scrollno.ui.HurdleActivity
 
@@ -35,7 +42,7 @@ import io.github.fabiannxt.scrollno.ui.HurdleActivity
  *
  * Datenschutz:
  *  - Das System meldet nur Ereignisse aus Instagram und YouTube (siehe accessibility_service.xml).
- *  - Ausgewertet werden nur technische Element-Namen, nie Texte.
+ *  - Ausgewertet werden nur technische Element-Namen und deren Lage, nie Texte.
  *  - Nichts davon wird gespeichert (außer bei bewusst ausgelöster Diagnose: nur Element-Namen).
  *  - Die App hat keine Internet-Berechtigung.
  */
@@ -44,24 +51,33 @@ class BlockerService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var store: Store
     private lateinit var power: PowerManager
+    private lateinit var windows: WindowManager
     private val policy = ShortVideoPolicy()
+    private val gate = BlockGate()
 
     private var settings = Settings()
-    private var foreground: TargetApp? = null
     private var pendingApp: TargetApp? = null
     private var pendingSeconds = 0L
     private var ticks = 0
 
-    private var lastBlockAt = 0L
     private var lastHurdleAt = 0L
     private var lastToastAt = 0L
-    private var snapshotScheduled = false
-    private var lastSnapshotAt = 0L
+    private var inspectionScheduled = false
+    private var lastInspectionAt = 0L
+
+    /** Sperrfläche über dem Reels-Knopf von Instagram. */
+    private var shield: View? = null
+    private var shieldRect: Rect? = null
+
+    /** Diagnose: mehrere Bildschirme über einige Sekunden sammeln. */
+    private var diagnosisStartedAt = 0L
+    private val diagnosisShots = LinkedHashMap<Set<String>, String>()
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         store = Store.get(this)
         power = getSystemService(Context.POWER_SERVICE) as PowerManager
+        windows = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         if (store.firstServiceStart == 0L) store.firstServiceStart = System.currentTimeMillis()
         settings = store.settings
         handler.removeCallbacks(tick)
@@ -74,8 +90,8 @@ class BlockerService : AccessibilityService() {
             ticks++
             if (ticks % 5 == 0) settings = store.settings
 
-            val app = if (power.isInteractive) TargetApp.fromPackage(activePackage()) else null
-            foreground = app
+            val app = foregroundApp()
+            if (app != TargetApp.INSTAGRAM) removeShield()
             if (app != null) {
                 if (pendingApp != app) flushUsage()
                 pendingApp = app
@@ -85,9 +101,21 @@ class BlockerService : AccessibilityService() {
             } else {
                 flushUsage()
             }
+            finishDiagnosisIfDue()
             handler.postDelayed(this, 1_000)
         }
     }
+
+    /** Solange die Sperrfläche zu sehen ist, öfter prüfen, ob Instagram noch vorne ist. */
+    private val shieldWatch = object : Runnable {
+        override fun run() {
+            if (shield == null) return
+            if (foregroundApp() != TargetApp.INSTAGRAM) removeShield() else handler.postDelayed(this, 250)
+        }
+    }
+
+    private fun foregroundApp(): TargetApp? =
+        if (power.isInteractive) TargetApp.fromPackage(activePackage()) else null
 
     private fun activePackage(): CharSequence? =
         try {
@@ -106,7 +134,6 @@ class BlockerService : AccessibilityService() {
         if (!::store.isInitialized) return
         val app = TargetApp.fromPackage(event.packageName) ?: return
         if (!checkLimit(app)) return
-        if (!settings.rulesFor(app).blockShortVideos) return
 
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED && app == TargetApp.INSTAGRAM) {
             val id = try {
@@ -115,21 +142,21 @@ class BlockerService : AccessibilityService() {
                 null
             }
             if (ScreenClassifier.isReelPager(id?.let(::stripIdPrefix))) {
-                apply(app, policy.onReelPagerScrolled(SystemClock.elapsedRealtime()))
-                return
+                // Ändert nur den Zustand; geblockt wird nach Bestätigung in inspect().
+                policy.onReelPagerScrolled(SystemClock.elapsedRealtime())
             }
         }
-        scheduleInspection(app)
+        scheduleInspection(app, INSPECTION_INTERVAL_MS)
     }
 
     /** Bildschirm höchstens alle 250 ms untersuchen (Inhalts-Ereignisse kommen sehr häufig). */
-    private fun scheduleInspection(app: TargetApp) {
-        if (snapshotScheduled) return
-        snapshotScheduled = true
-        val wait = (SNAPSHOT_INTERVAL_MS - (SystemClock.elapsedRealtime() - lastSnapshotAt)).coerceAtLeast(0)
+    private fun scheduleInspection(app: TargetApp, minGap: Long) {
+        if (inspectionScheduled) return
+        inspectionScheduled = true
+        val wait = (minGap - (SystemClock.elapsedRealtime() - lastInspectionAt)).coerceAtLeast(0)
         handler.postDelayed({
-            snapshotScheduled = false
-            lastSnapshotAt = SystemClock.elapsedRealtime()
+            inspectionScheduled = false
+            lastInspectionAt = SystemClock.elapsedRealtime()
             inspect(app)
         }, wait)
     }
@@ -141,27 +168,57 @@ class BlockerService : AccessibilityService() {
             null
         } ?: return
         if (root.packageName?.toString() != app.packageName) return
+
+        val blockOn = settings.rulesFor(app).blockShortVideos
+        if (app == TargetApp.INSTAGRAM) {
+            if (blockOn) updateShield(root) else removeShield()
+        }
+        if (store.diagnosisArmed) recordDiagnosis(app, root)
+        if (!blockOn) return
+
         val snapshot = snapshotOf(root)
         val screen = ScreenClassifier.classify(app, snapshot)
-        if (store.diagnosisArmed) recordDiagnosis(app, snapshot, screen)
-        apply(app, policy.onScreen(app, screen, SystemClock.elapsedRealtime()))
+        val now = SystemClock.elapsedRealtime()
+        val verdict = policy.onScreen(app, screen, now)
+        when (gate.onVerdict(verdict.decision == Decision.BLOCK, now)) {
+            GateResult.NOTHING -> Unit
+            GateResult.CHECK_AGAIN -> scheduleInspection(app, CONFIRM_DELAY_MS)
+            GateResult.ACT -> act(app, verdict)
+        }
     }
 
-    /** Sammelt nur Element-Namen – keine Texte, keine Beschreibungen. */
+    /**
+     * Sammelt nur **sichtbare** Element-Namen – keine Texte, keine Beschreibungen.
+     * Unsichtbare Bereiche (z. B. von Instagram im Hintergrund behaltene Bildschirme) zählen nicht.
+     */
     private fun snapshotOf(root: AccessibilityNodeInfo): ScreenSnapshot {
         val ids = HashSet<String>()
         val selected = HashSet<String>()
+        val fullscreen = HashSet<String>()
+        val screen = Rect().also { root.getBoundsInScreen(it) }
+        val screenArea = screen.width().toLong() * screen.height()
+        val r = Rect()
+        walkVisible(root) { node ->
+            val full = node.viewIdResourceName ?: return@walkVisible
+            val id = stripIdPrefix(full)
+            ids += id
+            if (node.isSelected) selected += id
+            node.getBoundsInScreen(r)
+            if (isFullscreen(r.width().toLong() * r.height(), screenArea)) fullscreen += id
+        }
+        return ScreenSnapshot(ids, selected, fullscreen)
+    }
+
+    /** Geht durch alle sichtbaren Elemente; unsichtbare Zweige werden übersprungen. */
+    private inline fun walkVisible(root: AccessibilityNodeInfo, visit: (AccessibilityNodeInfo) -> Unit) {
         val queue = ArrayDeque<AccessibilityNodeInfo>()
         queue.add(root)
         var visited = 0
         while (queue.isNotEmpty() && visited < MAX_NODES) {
             val node = queue.removeFirst()
             visited++
-            node.viewIdResourceName?.let {
-                val id = stripIdPrefix(it)
-                ids += id
-                if (node.isSelected) selected += id
-            }
+            if (!node.isVisibleToUser) continue
+            visit(node)
             for (i in 0 until node.childCount) {
                 val child = try {
                     node.getChild(i)
@@ -171,34 +228,110 @@ class BlockerService : AccessibilityService() {
                 if (child != null) queue.add(child)
             }
         }
-        return ScreenSnapshot(ids, selected)
     }
 
-    private fun apply(app: TargetApp, verdict: Verdict) {
-        if (verdict.decision == Decision.ALLOW) return
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastBlockAt < BLOCK_DEBOUNCE_MS) return // nicht doppelt zurück (sonst fliegt man aus der App)
-        lastBlockAt = now
-
+    private fun act(app: TargetApp, verdict: Verdict) {
         val done = when (verdict.action) {
             BlockAction.GO_HOME_TAB -> clickById("${app.packageName}:id/${Rules.IG_HOME_TAB}")
             BlockAction.BACK -> false
         }
         if (!done) performGlobalAction(GLOBAL_ACTION_BACK)
-
-        if (now - lastToastAt > 4_000) {
-            lastToastAt = now
-            Toast.makeText(this, "${app.shortsLabel} sind aus", Toast.LENGTH_SHORT).show()
-        }
+        showToast("${app.shortsLabel} sind aus")
     }
 
+    private fun showToast(text: String) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastToastAt < 3_000) return
+        lastToastAt = now
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    }
+
+    /** Tippt auf ein Element – oder auf das nächste antippbare Element darüber. */
     private fun clickById(fullId: String): Boolean = try {
-        rootInActiveWindow?.findAccessibilityNodeInfosByViewId(fullId)
-            ?.firstOrNull { it.isClickable }
-            ?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+        var node = rootInActiveWindow?.findAccessibilityNodeInfosByViewId(fullId)?.firstOrNull { it.isVisibleToUser }
+        var depth = 0
+        while (node != null && !node.isClickable && depth < 4) {
+            node = node.parent
+            depth++
+        }
+        node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
     } catch (_: RuntimeException) {
         false
     }
+
+    // ------------------------------------------------------------ Sperrfläche über dem Reels-Knopf
+
+    /**
+     * Legt eine Fläche über den Reels-Knopf, die das Antippen abfängt. So öffnet sich der
+     * Reels-Tab gar nicht erst. Braucht keine zusätzliche Berechtigung (Bedienungshilfen-Overlay).
+     */
+    private fun updateShield(root: AccessibilityNodeInfo) {
+        val tab = try {
+            root.findAccessibilityNodeInfosByViewId("${TargetApp.INSTAGRAM.packageName}:id/${Rules.IG_REELS_TAB}")
+                ?.firstOrNull { it.isVisibleToUser }
+        } catch (_: RuntimeException) {
+            null
+        }
+        if (tab == null) {
+            removeShield()
+            return
+        }
+        val rect = Rect().also { tab.getBoundsInScreen(it) }
+        if (rect.isEmpty) {
+            removeShield()
+            return
+        }
+        if (rect == shieldRect && shield != null) return
+
+        val params = WindowManager.LayoutParams(
+            rect.width(),
+            rect.height(),
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = rect.left
+            y = rect.top
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        }
+        try {
+            val view = shield
+            if (view == null) {
+                val v = View(this).apply {
+                    setBackgroundColor(SHIELD_COLOR)
+                    contentDescription = "Reels sind aus"
+                    setOnClickListener { showToast("Reels sind aus") }
+                }
+                windows.addView(v, params)
+                shield = v
+                handler.removeCallbacks(shieldWatch)
+                handler.postDelayed(shieldWatch, 250)
+            } else {
+                windows.updateViewLayout(view, params)
+            }
+            shieldRect = rect
+        } catch (_: RuntimeException) {
+            removeShield()
+        }
+    }
+
+    private fun removeShield() {
+        val v = shield ?: return
+        shield = null
+        shieldRect = null
+        handler.removeCallbacks(shieldWatch)
+        try {
+            windows.removeView(v)
+        } catch (_: RuntimeException) {
+        }
+    }
+
+    // ------------------------------------------------------------ Limit und Hürde
 
     /** @return true, wenn die App gerade benutzt werden darf */
     private fun checkLimit(app: TargetApp): Boolean {
@@ -214,6 +347,7 @@ class BlockerService : AccessibilityService() {
         val now = SystemClock.elapsedRealtime()
         if (now - lastHurdleAt < 2_000) return
         lastHurdleAt = now
+        removeShield()
         performGlobalAction(GLOBAL_ACTION_HOME)
         startActivity(
             Intent(this, HurdleActivity::class.java)
@@ -222,32 +356,92 @@ class BlockerService : AccessibilityService() {
         )
     }
 
-    private fun recordDiagnosis(app: TargetApp, s: ScreenSnapshot, screen: Screen) {
+    // ------------------------------------------------------------ Diagnose
+
+    /**
+     * Sammelt über [DIAGNOSIS_WINDOW_MS] alle unterschiedlichen Bildschirme – so kann man
+     * durch mehrere Bildschirme wechseln. Nur Element-Namen und Merkmale, keine Texte.
+     */
+    private fun recordDiagnosis(app: TargetApp, root: AccessibilityNodeInfo) {
+        val now = SystemClock.elapsedRealtime()
+        if (diagnosisStartedAt == 0L) {
+            diagnosisStartedAt = now
+            diagnosisShots.clear()
+            showToast("Diagnose läuft 15 Sekunden – wechsle jetzt durch die Bildschirme")
+        }
+        if (diagnosisShots.size >= MAX_DIAGNOSIS_SHOTS) return
+
+        val screen = Rect().also { root.getBoundsInScreen(it) }
+        val screenArea = screen.width().toLong() * screen.height()
+        val lines = sortedSetOf<String>()
+        val r = Rect()
+        val queue = ArrayDeque<AccessibilityNodeInfo>()
+        queue.add(root)
+        var visited = 0
+        while (queue.isNotEmpty() && visited < MAX_NODES) {
+            val n = queue.removeFirst()
+            visited++
+            n.viewIdResourceName?.let {
+                n.getBoundsInScreen(r)
+                val flags = buildList {
+                    if (!n.isVisibleToUser) add("unsichtbar")
+                    if (n.isVisibleToUser && isFullscreen(r.width().toLong() * r.height(), screenArea)) add("vollbild")
+                    if (n.isSelected) add("ausgewählt")
+                    if (n.isClickable) add("antippbar")
+                }
+                lines += stripIdPrefix(it) + if (flags.isEmpty()) "" else "  [${flags.joinToString()}]"
+            }
+            for (i in 0 until n.childCount) {
+                try {
+                    n.getChild(i)
+                } catch (_: RuntimeException) {
+                    null
+                }?.let(queue::add)
+            }
+        }
+        if (diagnosisShots.keys.any { it == lines }) return
+        val classified = ScreenClassifier.classify(app, snapshotOf(root))
+        val seconds = (now - diagnosisStartedAt) / 1000
+        diagnosisShots[lines] = buildString {
+            appendLine("--- Bildschirm ${diagnosisShots.size + 1} (${app.label}, nach $seconds s) erkannt als: $classified")
+            lines.forEach { appendLine(it) }
+        }
+    }
+
+    private fun finishDiagnosisIfDue() {
+        if (diagnosisStartedAt == 0L) return
+        if (SystemClock.elapsedRealtime() - diagnosisStartedAt < DIAGNOSIS_WINDOW_MS) return
+        diagnosisStartedAt = 0L
         store.diagnosisArmed = false
         store.diagnosisText = buildString {
             appendLine("ScrollNo Diagnose")
-            appendLine("App: ${app.label} ${appVersion(this@BlockerService, app.packageName) ?: "?"}")
+            TargetApp.entries.forEach { appendLine("${it.label}: ${appVersion(this@BlockerService, it.packageName) ?: "?"}") }
             appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}")
-            appendLine("Erkannt als: $screen")
-            appendLine("Ausgewählt: ${s.selectedIds.sorted().joinToString()}")
-            appendLine("Elemente (${s.viewIds.size}):")
-            s.viewIds.sorted().forEach { appendLine(it) }
+            appendLine()
+            diagnosisShots.values.forEach { appendLine(it) }
         }
-        handler.post { Toast.makeText(this, "Diagnose erfasst – zurück zu ScrollNo", Toast.LENGTH_LONG).show() }
+        diagnosisShots.clear()
+        Toast.makeText(this, "Diagnose fertig – zurück zu ScrollNo", Toast.LENGTH_LONG).show()
     }
 
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        removeShield()
         if (::store.isInitialized) flushUsage()
         super.onDestroy()
     }
 
     companion object {
-        private const val SNAPSHOT_INTERVAL_MS = 250L
-        private const val BLOCK_DEBOUNCE_MS = 900L
+        private const val INSPECTION_INTERVAL_MS = 250L
+        private const val CONFIRM_DELAY_MS = 200L
         private const val MAX_NODES = 2_500
+        private const val DIAGNOSIS_WINDOW_MS = 15_000L
+        private const val MAX_DIAGNOSIS_SHOTS = 8
+
+        /** Leicht abgedunkelt, damit man sieht: dieser Knopf ist aus. */
+        private const val SHIELD_COLOR = 0xB3121212.toInt()
 
         fun isEnabled(context: Context): Boolean {
             val me = ComponentName(context, BlockerService::class.java)

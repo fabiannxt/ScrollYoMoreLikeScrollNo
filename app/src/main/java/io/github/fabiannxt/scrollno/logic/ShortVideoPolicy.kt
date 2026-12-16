@@ -88,3 +88,38 @@ class ShortVideoPolicy(
         allowedViewerSince = null
     }
 }
+
+enum class GateResult { NOTHING, CHECK_AGAIN, ACT }
+
+/**
+ * Schutz vor Fehlalarmen beim Blocken:
+ *  - Ein „blocken“ muss sich bei einer zweiten Prüfung kurz danach bestätigen
+ *    (Bildschirmwechsel erzeugen kurz verwirrende Zwischenzustände).
+ *  - Nach einer Aktion wird eine Weile nichts mehr gedrückt – sonst würde zweimal
+ *    „Zurück“ die App schließen („Zum Beenden erneut tippen“).
+ */
+class BlockGate(
+    private val confirmMinMs: Long = 150,
+    private val confirmMaxMs: Long = 1_200,
+    private val cooldownMs: Long = 2_000,
+) {
+    private var firstSeenAt: Long? = null
+    private var lastActionAt: Long? = null
+
+    fun onVerdict(block: Boolean, now: Long): GateResult {
+        if (!block) {
+            firstSeenAt = null
+            return GateResult.NOTHING
+        }
+        lastActionAt?.let { if (now - it < cooldownMs) return GateResult.NOTHING }
+        val first = firstSeenAt
+        if (first == null || now - first > confirmMaxMs) {
+            firstSeenAt = now
+            return GateResult.CHECK_AGAIN
+        }
+        if (now - first < confirmMinMs) return GateResult.CHECK_AGAIN
+        firstSeenAt = null
+        lastActionAt = now
+        return GateResult.ACT
+    }
+}

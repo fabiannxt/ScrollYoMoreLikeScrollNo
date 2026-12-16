@@ -32,6 +32,12 @@ android {
     }
 
     buildTypes {
+        // Test-Version aus Android Studio: eigene App neben der echten (eigener Name, eigenes Symbol,
+        // eigene Einstellungen). Lässt sich gleichzeitig mit der Obtainium-Version installieren.
+        debug {
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

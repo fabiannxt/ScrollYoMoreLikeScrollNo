@@ -1,6 +1,8 @@
 package io.github.fabiannxt.scrollno.logic
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShortVideoPolicyTest {
@@ -60,6 +62,21 @@ class ShortVideoPolicyTest {
         assertEquals(Decision.ALLOW, p.onScreen(ig, Screen.REEL_VIEWER, 7_000).decision)
     }
 
+    /** Fehler vom 16.12.2026: Startseite, Nachrichten, Profil wurden geblockt. */
+    @Test
+    fun smallOrHiddenReelElementsDoNotCount() {
+        fun c(app: TargetApp, ids: Set<String>, sel: Set<String> = emptySet(), full: Set<String> = emptySet()) =
+            ScreenClassifier.classify(app, ScreenSnapshot(ids, sel, full))
+        // Reel im Feed (klein, nicht bildschirmfüllend) → Startseite bleibt normal
+        assertEquals(Screen.OTHER, c(ig, setOf("feed_tab", "clips_video_container", "clips_media_component")))
+        // Reels-Tab-Knopf ist ausgewählt gemeldet, aber kein Player sichtbar → kein Block
+        assertEquals(Screen.OTHER, c(ig, setOf("feed_tab", "clips_tab", "profile_tab"), sel = setOf("clips_tab")))
+        // Shorts-Reihe auf der YouTube-Startseite → kein Block
+        assertEquals(Screen.OTHER, c(TargetApp.YOUTUBE, setOf("reel_recycler", "reel_item")))
+        assertTrue(isFullscreen(1080L * 2000, 1080L * 2340))
+        assertFalse(isFullscreen(1080L * 600, 1080L * 2340))
+    }
+
     @Test
     fun youtubeShortsAlwaysBlocked() {
         val p = ShortVideoPolicy()
@@ -69,14 +86,36 @@ class ShortVideoPolicyTest {
 
     @Test
     fun classifierRecognizesScreensFromViewIds() {
-        fun c(app: TargetApp, ids: Set<String>, sel: Set<String> = emptySet()) =
-            ScreenClassifier.classify(app, ScreenSnapshot(ids, sel))
-        assertEquals(Screen.REELS_TAB, c(ig, setOf("clips_viewer_view_pager", "clips_tab"), setOf("clips_tab")))
-        assertEquals(Screen.REEL_VIEWER, c(ig, setOf("clips_viewer_view_pager", "clips_tab", "feed_tab")))
+        fun c(app: TargetApp, ids: Set<String>, sel: Set<String> = emptySet(), full: Set<String> = emptySet()) =
+            ScreenClassifier.classify(app, ScreenSnapshot(ids + full, sel, full))
+        val pager = setOf("clips_viewer_view_pager")
+        assertEquals(Screen.REELS_TAB, c(ig, setOf("clips_tab"), setOf("clips_tab"), full = pager))
+        assertEquals(Screen.REEL_VIEWER, c(ig, setOf("clips_tab", "feed_tab"), full = pager))
         assertEquals(Screen.DM_THREAD, c(ig, setOf("row_thread_composer_edittext", "thread_title")))
         assertEquals(Screen.OTHER, c(ig, setOf("feed_tab", "row_feed_photo_imageview")))
-        assertEquals(Screen.SHORTS_PLAYER, c(TargetApp.YOUTUBE, setOf("reel_player_page_container")))
+        assertEquals(Screen.SHORTS_PLAYER, c(TargetApp.YOUTUBE, emptySet(), full = setOf("reel_player_page_container")))
         assertEquals(Screen.OTHER, c(TargetApp.YOUTUBE, setOf("watch_player", "results")))
         assertEquals("clips_tab", stripIdPrefix("com.instagram.android:id/clips_tab"))
+    }
+
+    @Test
+    fun blockNeedsConfirmationAndHasCooldown() {
+        val g = BlockGate(confirmMinMs = 150, confirmMaxMs = 1_200, cooldownMs = 2_000)
+        assertEquals(GateResult.CHECK_AGAIN, g.onVerdict(true, 0))
+        assertEquals(GateResult.ACT, g.onVerdict(true, 250))
+        // direkt danach nicht noch einmal (kein doppeltes Zurück)
+        assertEquals(GateResult.NOTHING, g.onVerdict(true, 600))
+        assertEquals(GateResult.NOTHING, g.onVerdict(true, 1_900))
+        // nach der Pause wieder mit Bestätigung
+        assertEquals(GateResult.CHECK_AGAIN, g.onVerdict(true, 2_400))
+        assertEquals(GateResult.ACT, g.onVerdict(true, 2_700))
+    }
+
+    @Test
+    fun shortGlitchDoesNotBlock() {
+        val g = BlockGate()
+        assertEquals(GateResult.CHECK_AGAIN, g.onVerdict(true, 0))
+        assertEquals(GateResult.NOTHING, g.onVerdict(false, 250)) // war nur ein Zwischenzustand
+        assertEquals(GateResult.CHECK_AGAIN, g.onVerdict(true, 500))
     }
 }

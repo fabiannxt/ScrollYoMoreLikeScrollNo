@@ -27,7 +27,11 @@ app/src/main/java/io/github/fabiannxt/scrollno/
 2. **Bei Ereignissen** aus Instagram/YouTube (höchstens alle 250 ms): Element-Namen des Bildschirms
    sammeln → `ScreenClassifier` → `ShortVideoPolicy` → bei „blocken“: Zurück-Taste bzw. Tipp auf
    den Startseiten-Tab.
-3. **Wisch-Ereignisse** im Reel-Player (Instagram) → `onReelPagerScrolled` → ein im Chat
+   Ein „blocken“ muss sich nach 0,2 s bestätigen (`BlockGate`), danach 2 s Pause – nie doppelt „Zurück“.
+   Gezählt werden nur sichtbare Elemente; Player müssen bildschirmfüllend sein (≥ 60 %).
+3. **Sperrfläche:** Über dem Instagram-Reels-Knopf (`clips_tab`) liegt ein
+   `TYPE_ACCESSIBILITY_OVERLAY`, der Antippen abfängt. Wird entfernt, sobald Instagram nicht vorne ist.
+4. **Wisch-Ereignisse** im Reel-Player (Instagram) → `onReelPagerScrolled` → ein im Chat
    geöffnetes Reel darf nicht zum nächsten fremden Reel weitergewischt werden.
 
 ## „Reel aus dem Chat“
@@ -40,6 +44,12 @@ Wischen (nach 1,5 s Aufbauzeit) beendet die Erlaubnis.
 
 `INTERNET` wird im Manifest mit `tools:node="remove"` entfernt; die CI prüft die fertige APK
 mit `aapt2 dump permissions`.
+
+## Test-Version
+
+Build-Typ `debug` hat `applicationIdSuffix = ".test"`, eigenen Namen („ScrollNo Test“) und
+schwarzen Symbol-Hintergrund (`app/src/debug/res/values/debug.xml`). Dadurch eigene App mit eigenen
+Daten neben der Release-Version.
 
 ## Speicher
 

@@ -47,7 +47,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
-            android:taskAffinity="io.github.fabiannxt.scrollno.hurdle"
+            android:taskAffinity="${applicationId}.hurdle"
             android:windowSoftInputMode="adjustResize" />
 
         <!--

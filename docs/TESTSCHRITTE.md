@@ -9,8 +9,10 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 3. Zurück in ScrollNo → „Blocker ist aktiv“ mit orangem Punkt.
 
 ## B. Instagram-Reels
-4. Instagram öffnen → unten auf den **Reels-Tab** tippen → springt sofort zur Startseite zurück,
-   kurzer Hinweis „Reels sind aus“.
+3a. Instagram öffnen → **Startseite** lässt sich normal ansehen und scrollen, auch 1 Minute lang.
+    Es erscheint kein „Zum Beenden erneut tippen“, Instagram schließt sich nicht.
+3b. **Nachrichten, Suche, Profil, Neuer Beitrag** öffnen → alles normal benutzbar.
+4. Unten der **Reels-Knopf** ist abgedunkelt. Antippen → nichts öffnet sich, Hinweis „Reels sind aus“.
 5. Über die **Suche/Explore** ein Reel antippen → springt zurück.
 6. Im **Feed** auf ein Reel tippen (Vollbild) → springt zurück.
 7. Einen **Chat** öffnen, in dem dir jemand ein Reel geschickt hat → Reel antippen → **läuft**.
@@ -48,11 +50,16 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 24. Eine beliebige andere Textdatei laden → „Das ist keine ScrollNo-Sicherung.“
 
 ## G. Diagnose
-25. Reiter **Diagnose** → „Nächsten Bildschirm erfassen“ → Instagram öffnen → Hinweis „Diagnose erfasst“.
-26. Zurück zu ScrollNo → Ergebnis enthält nur Element-Namen (keine Namen von Personen, keine Texte).
+25. Reiter **Diagnose** → „Bildschirme erfassen“ → Instagram öffnen → Hinweis „Diagnose läuft 15 Sekunden“.
+    Durch 2–3 Bildschirme wechseln → nach 15 s Hinweis „Diagnose fertig“.
+26. Zurück zu ScrollNo → Ergebnis zeigt mehrere Bildschirme, nur Element-Namen mit Merkmalen
+    (keine Namen von Personen, keine Texte).
 27. „Teilen“ öffnet das Teilen-Menü; „Löschen“ fragt nach und entfernt das Ergebnis.
 
 ## H. Allgemein
+27a. Test-Version aus Android Studio installieren, während die Obtainium-Version installiert ist →
+     beide sind da: „ScrollNo“ und „ScrollNo Test“ (schwarzer Symbol-Hintergrund). Jede hat eigene Regeln.
+     Für Tests nur **eine** der beiden Bedienungshilfen einschalten.
 28. Hell- und Dunkel-Modus des Handys umschalten → keine weißen Flächen, alles lesbar.
 29. Auf-/Zugeklappte Abschnitte bleiben nach Neustart der App so.
 30. Zwischen Status, Regeln, Diagnose wischen; Zurück-Taste führt zu Status.

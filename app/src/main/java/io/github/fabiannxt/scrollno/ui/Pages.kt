@@ -415,20 +415,20 @@ fun DiagnosePage(store: Store) {
             Label("Bildschirm erfassen")
             if (armed) {
                 Text(
-                    "Bereit. Öffne jetzt Instagram oder YouTube auf dem Bildschirm, der nicht richtig erkannt wird. " +
-                        "Danach kommst du hierher zurück.",
+                    "Bereit. Öffne jetzt Instagram oder YouTube. Ab dann hast du 15 Sekunden: Wechsle durch die " +
+                        "Bildschirme, die nicht richtig erkannt werden. Danach kommst du hierher zurück.",
                     style = TeType.body,
                     color = te.text,
                 )
                 TeButton("Abbrechen") { store.diagnosisArmed = false }
             } else {
                 Text(
-                    "Erfasst nur die technischen Namen der Elemente auf dem nächsten Instagram- oder YouTube-Bildschirm – " +
-                        "keine Texte, keine Namen.",
+                    "Erfasst 15 Sekunden lang die technischen Namen der Elemente auf den Instagram- oder " +
+                        "YouTube-Bildschirmen, die du öffnest – keine Texte, keine Namen.",
                     style = TeType.body,
                     color = te.text,
                 )
-                TeButton("Nächsten Bildschirm erfassen", signal = true, enabled = BlockerService.isEnabled(context)) {
+                TeButton("Bildschirme erfassen", signal = true, enabled = BlockerService.isEnabled(context)) {
                     store.diagnosisArmed = true
                     toast(context, "Öffne jetzt Instagram oder YouTube")
                 }
