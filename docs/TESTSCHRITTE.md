@@ -23,7 +23,8 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 9a. Instagram ganz schließen (aus „Zuletzt verwendet“ wischen) und öffnen → nach kurzem Moment wird
     automatisch „Gefolgt“ angezeigt (oben Pfeil zurück).
 9b. Zurück zur Startseite → bleibt „Für dich“ (wird nur beim Öffnen umgeschaltet).
-9c. Regeln → Instagram → „Mit „Gefolgt“ öffnen“ aus → Instagram öffnet wieder normal.
+9c. Regeln → Instagram → Startseite „Für dich“ → Instagram öffnet normal mit „Für dich“;
+    „Gefolgt“ ist weiterhin über den Titel oben erreichbar.
 
 ## C. YouTube-Shorts
 10. YouTube öffnen → unten der **Shorts-Knopf** (2. von links) ist abgedunkelt; Antippen → nichts
@@ -44,7 +45,9 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 18. Zurück-Taste auf dem Hürden-Bildschirm → Startbildschirm (nicht Instagram).
 
 ## E. Regeln sperren
-19. 15 Minuten nach dem ersten Einschalten: Reiter **Regeln** → „Regeln gesperrt“, Schalter grau.
+18a. Neu installiert: Regeln → „Regeln sperren“ ist **aus**, oben steht „Regeln nicht gesperrt“.
+19. „Regeln sperren“ einschalten. 15 Minuten nach dem ersten Einschalten des Blockers: Reiter **Regeln** →
+    „Regeln gesperrt“, Schalter grau.
 20. „Entsperren“ → 2 Minuten Countdown. Seite verlassen und zurück → beginnt von vorn.
 21. Nach Ablauf → „Noch 10:00 änderbar“, Schalter bedienbar.
 21a. Regeln → „Regeln sperren“ → Schalter aus → oben steht „Regeln nicht gesperrt“, alles jederzeit änderbar,
@@ -70,5 +73,6 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
      Für Tests nur **eine** der beiden Bedienungshilfen einschalten.
 28. Hell- und Dunkel-Modus des Handys umschalten → keine weißen Flächen, alles lesbar.
 29. Auf-/Zugeklappte Abschnitte bleiben nach Neustart der App so.
-30. Zwischen Status, Regeln, Diagnose wischen; Zurück-Taste führt zu Status.
+30. Zwischen Status, Regeln, Diagnose wischen – auch wenn der Finger auf einer Kachel, einem Schalter
+    oder einem Textfeld startet. Senkrecht scrollen und Tippen funktionieren weiter. Zurück-Taste führt zu Status.
 31. App-Infos → Berechtigungen: **keine** Berechtigungen, kein Internet.

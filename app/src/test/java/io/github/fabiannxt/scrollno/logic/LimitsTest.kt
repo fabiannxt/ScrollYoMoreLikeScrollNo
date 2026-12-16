@@ -74,7 +74,7 @@ class LimitsTest {
             grantMinutes = 10,
             sentence = "Ein Satz mit Umlauten: äöü ß = ok",
             resetHour = 5,
-            lockRules = false,
+            lockRules = true,
             instagramFollowingFeed = false,
         )
         assertEquals(s, SettingsCodec.decode(SettingsCodec.encode(s)))
@@ -97,8 +97,11 @@ class LimitsTest {
     }
 
     @Test
-    fun oldBackupWithoutLockSettingKeepsLockOn() {
-        assertTrue(SettingsCodec.decode("format=scrollno-settings-1")!!.lockRules)
+    fun lockIsOffByDefaultAndFollowingFeedOn() {
+        val s = SettingsCodec.decode("format=scrollno-settings-1")!!
+        assertFalse(s.lockRules)
+        assertTrue(s.instagramFollowingFeed)
+        assertFalse(Settings().lockRules)
     }
 
     @Test

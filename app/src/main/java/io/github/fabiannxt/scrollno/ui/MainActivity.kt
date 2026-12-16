@@ -31,7 +31,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.fabiannxt.scrollno.data.Store
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 class MainActivity : ComponentActivity() {
 
@@ -128,11 +134,64 @@ private fun MainScreen(store: Store, resumed: Boolean) {
                     }
                 }
             }
-            HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { index ->
+            // Eigene Wisch-Erkennung: greift überall (auch über Kacheln, Schaltern, Textfeldern),
+            // nicht nur auf freiem Hintergrund.
+            HorizontalPager(
+                state = pager,
+                userScrollEnabled = false,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .swipeBetweenPages { dir ->
+                        val target = (pager.currentPage + dir).coerceIn(0, pages.lastIndex)
+                        if (target != pager.currentPage) scope.launch { pager.animateScrollToPage(target) }
+                    },
+            ) { index ->
                 when (index) {
                     0 -> StatusPage(store)
                     1 -> RulesPage(store, resumed)
                     else -> DiagnosePage(store)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Erkennt waagerechtes Wischen schon bevor die Inhalte es bekommen (PointerEventPass.Initial).
+ * Ist die Bewegung klar waagerecht und weit genug, wird geblättert; senkrechtes Scrollen und
+ * Antippen bleiben unberührt.
+ *
+ * @param onSwipe +1 = nächste Seite (nach links gewischt), -1 = vorige Seite
+ */
+private fun Modifier.swipeBetweenPages(onSwipe: (Int) -> Unit): Modifier = pointerInput(Unit) {
+    val distance = 48.dp.toPx()
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var dx = 0f
+        var dy = 0f
+        var horizontal: Boolean? = null
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            if (!change.pressed) break
+            val delta = change.positionChange()
+            dx += delta.x
+            dy += delta.y
+            if (horizontal == null && (abs(dx) > viewConfiguration.touchSlop || abs(dy) > viewConfiguration.touchSlop)) {
+                horizontal = abs(dx) > abs(dy) * 1.2f
+            }
+            if (horizontal == false) break
+            if (horizontal == true) {
+                change.consume()
+                if (abs(dx) > distance) {
+                    onSwipe(if (dx < 0) 1 else -1)
+                    // Rest der Geste schlucken, damit nichts darunter ausgelöst wird
+                    while (true) {
+                        val rest = awaitPointerEvent(PointerEventPass.Initial)
+                        rest.changes.forEach { it.consume() }
+                        if (rest.changes.none { it.pressed }) break
+                    }
+                    break
                 }
             }
         }

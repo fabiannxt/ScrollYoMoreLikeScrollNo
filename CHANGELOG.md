@@ -19,11 +19,16 @@
 - Vorbereitet: Sperrflächen auch für YouTube (Shorts-Knopf, Shorts-Reihe) und Shorts aus Playlists
   erlauben – wird aktiv, sobald die Diagnose die Element-Namen von YouTube zeigt.
 
-- Instagram öffnet direkt mit „Gefolgt“ statt „Für dich“ (abschaltbar in den Regeln).
+- Instagram: Startseite beim Öffnen wählbar – „Für dich“ oder „Gefolgt“ (Standard). Gesperrt wird
+  dabei nichts, man fängt nur auf der gewählten Seite an.
+- „Regeln sperren“ ist jetzt standardmäßig aus.
+- Wischen zwischen Status, Regeln und Diagnose klappt überall, auch über Kacheln und Schaltern.
 - YouTube: Der Shorts-Knopf unten ist abgedunkelt und lässt sich nicht mehr antippen.
 - YouTube: Shorts, die du im Bereich „Du“ öffnest (z. B. aus Playlists), sind erlaubt.
 
 ### Einzelheiten
+- Wischen: eigene Erkennung vor den Inhalten (`PointerEventPass.Initial`); klar waagerecht und
+  mind. 48 dp → blättern. Senkrechtes Scrollen und Tippen bleiben unberührt.
 - „Gefolgt“: beim Öffnen von Instagram auf den Titel tippen, dann den obersten Menü-Eintrag – ohne
   Texte zu lesen (die Einträge haben keine eigenen Namen, „Gefolgt“ steht oben). Nur einmal pro Öffnen.
 - YouTube-Shorts-Knopf hat keinen eigenen Namen → Sperrfläche nach Position (2. Knopf in `pivot_bar`).

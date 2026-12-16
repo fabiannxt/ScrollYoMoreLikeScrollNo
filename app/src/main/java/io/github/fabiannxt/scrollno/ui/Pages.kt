@@ -192,12 +192,16 @@ fun RulesPage(store: Store, resumed: Boolean) {
                     },
                 )
                 if (app == TargetApp.INSTAGRAM) {
-                    ToggleRow(
-                        "Mit „Gefolgt“ öffnen",
+                    Text("Startseite beim Öffnen", style = TeType.bodyStrong, color = te.text)
+                    ChoiceTiles(
+                        listOf(false to "Für dich", true to "Gefolgt"),
                         settings.instagramFollowingFeed,
                         editable,
-                        { update(settings.copy(instagramFollowingFeed = it)) },
-                        subtitle = "Beim Öffnen von Instagram wird statt „Für dich“ der Feed der Leute gezeigt, denen du folgst.",
+                    ) { update(settings.copy(instagramFollowingFeed = it)) }
+                    Text(
+                        "Du fängst nur auf dieser Seite an – die andere bleibt ganz normal erreichbar.",
+                        style = TeType.body,
+                        color = te.muted,
                     )
                 }
                 ToggleRow("Tageslimit", r.limitEnabled, editable, { update(settings.withRules(app, r.copy(limitEnabled = it))) })

@@ -32,9 +32,12 @@ data class Settings(
     val sentence: String = DEFAULT_SENTENCE,
     /** Ab dieser Stunde beginnt ein neuer Tag (Zähler auf null). */
     val resetHour: Int = 4,
-    /** Regeln nur nach einer Wartezeit änderbar (Schutz vor spontanem Lockern). */
-    val lockRules: Boolean = true,
-    /** Instagram beim Öffnen direkt auf „Gefolgt“ stellen statt „Für dich“. */
+    /** Regeln nur nach einer Wartezeit änderbar (Schutz vor spontanem Lockern). Standard: aus. */
+    val lockRules: Boolean = false,
+    /**
+     * Startseite von Instagram beim Öffnen: true = „Gefolgt“, false = „Für dich“ (wie Instagram selbst).
+     * Gesperrt wird dabei nichts – man fängt nur auf der gewählten Seite an.
+     */
     val instagramFollowingFeed: Boolean = true,
 ) {
     fun rulesFor(app: TargetApp): AppRules = when (app) {

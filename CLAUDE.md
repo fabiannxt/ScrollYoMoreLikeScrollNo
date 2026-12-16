@@ -43,7 +43,8 @@ Absprachen für dieses Projekt. Neue Absprachen mit Datum unten ergänzen.
 - 16.12.2026 – Hürden: Warten, Satz abtippen, Sperre bis morgen – alle drei wählbar in der App.
   Limits je App in der App einstellbar.
 - 16.12.2026 – Design: TE-Stil wie BandPlan (kann sich noch ändern).
-- 16.12.2026 – Die Sperre der Regeln (2 Minuten warten) ist in den Regeln abschaltbar; Standard: an.
+- 16.12.2026 – Die Sperre der Regeln (2 Minuten warten) ist in den Regeln abschaltbar; Standard: **aus**.
+- 16.12.2026 – Instagram-Startseite wählbar („Für dich“ / „Gefolgt“, Standard „Gefolgt“); nichts wird gesperrt.
 
 ## Wenn die Erkennung nicht mehr klappt
 
