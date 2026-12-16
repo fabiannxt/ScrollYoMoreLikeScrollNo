@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## [0.1.0] – 16.12.2026
+
 ### Kurz zusammengefasst
 - Erste Version von ScrollNo.
 - Instagram: Reels sind gesperrt – außer denen, die dir jemand im Chat schickt.

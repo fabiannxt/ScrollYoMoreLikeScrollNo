@@ -1,8 +1,11 @@
 # Übergabe
 
-**Stand:** 16.12.2026 · Version 0.1.0 (noch nicht veröffentlicht)
-**Getestet:** Logik mit Unit-Tests. Auf einem echten Handy noch **nicht** getestet – die Erkennung
-der Instagram-/YouTube-Bildschirme muss auf dem Gerät geprüft und ggf. per Diagnose angepasst werden.
+**Stand:** 16.12.2026 · Version 0.1.0 (erstes Release)
+**Getestet:** Logik mit Unit-Tests (38). Auf dem Samsung S24 (Android 17, One UI 9) mit der Test-Version
+von Hand ausprobiert: Instagram 459 (Reels-Knopf, Startseite, Nachrichten, Profil, „Gefolgt“,
+geschickte Reels) und YouTube 21.49 (Shorts-Knopf, Shorts-Reihe). Die allerletzten Änderungen
+(Überspringen der Reels beim Wischen ohne Vorhang, Einrichtungs-Liste) sind auf dem Handy **noch nicht**
+geprüft. Die signierte Release-APK selbst ist noch nicht auf einem Gerät installiert worden.
 
 ## Installieren (einmalig)
 
@@ -10,7 +13,10 @@ der Instagram-/YouTube-Bildschirme muss auf dem Gerät geprüft und ggf. per Dia
    `app-arm64-v8a-release.apk` herunterladen und öffnen (Installation aus dieser Quelle erlauben).
 2. In Obtainium **„App hinzufügen“** → Adresse eintragen:
    `https://github.com/fabiannxt/ScrollYoMoreLikeScrollNo` → **Hinzufügen** → **Installieren**.
-3. ScrollNo öffnen → **„Bedienungshilfen öffnen“** → *Installierte Apps* → **ScrollNo – Blocker** → einschalten.
+3. ScrollNo öffnen → Reiter **Status**: Die Einrichtungs-Liste zeigt, was noch fehlt, und führt mit
+   je einem Knopf hin (eingeschränkte Einstellungen, Blocker einschalten, Akku).
+4. Läuft die Test-Version auch: „ScrollNo Test – Blocker“ in den Bedienungshilfen **ausschalten**.
+   Regeln übernehmen: Test-App → Regeln → Sicherung → Als Datei speichern, dann in ScrollNo laden.
 
 ### Wenn der Schalter grau ist („Eingeschränkte Einstellung“)
 
