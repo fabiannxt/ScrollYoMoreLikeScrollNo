@@ -16,6 +16,8 @@ android {
         applicationId = "io.github.fabiannxt.scrollno"
         minSdk = 26
         targetSdk = 36
+        // Neue versionName auf main hochladen → GitHub baut und veröffentlicht das Release von selbst
+        // (siehe .github/workflows/release.yml). versionCode bei jedem Release um 1 erhöhen.
         versionCode = 1
         versionName = "0.1.0"
     }
