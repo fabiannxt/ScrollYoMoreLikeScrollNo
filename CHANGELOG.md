@@ -2,6 +2,8 @@
 
 ## Unveröffentlicht
 
+## [0.2.0] – 17.12.2026
+
 ### Kurz zusammengefasst
 - Instagram-Pausen: Alle 5 Minuten hält Instagram für 10 Sekunden an und fragt „Muss das sein?“.
   Schließen geht erst, wenn die Zeit um ist. Wie oft, wie lange und der Text sind in den Regeln

@@ -1,6 +1,10 @@
 # Übergabe
 
-**Stand:** 16.12.2026 · Version 0.1.0 (erstes Release)
+**Stand:** 17.12.2026 · Version 0.2.0 (neu: Instagram-Pausen, siehe CHANGELOG)
+**Hinweis 0.2.0:** Die Instagram-Pausen sind mit Unit-Tests geprüft, auf dem Handy aber noch **nicht**
+ausprobiert (Testschritte 9d–9h).
+
+Vorher, Version 0.1.0 (erstes Release, 16.12.2026):
 **Getestet:** Logik mit Unit-Tests (38). Auf dem Samsung S24 (Android 17, One UI 9) mit der Test-Version
 von Hand ausprobiert: Instagram 459 (Reels-Knopf, Startseite, Nachrichten, Profil, „Gefolgt“,
 geschickte Reels) und YouTube 21.49 (Shorts-Knopf, Shorts-Reihe). Die allerletzten Änderungen
