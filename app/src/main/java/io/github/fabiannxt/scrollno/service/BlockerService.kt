@@ -26,6 +26,7 @@ import io.github.fabiannxt.scrollno.logic.Box
 import io.github.fabiannxt.scrollno.logic.Decision
 import io.github.fabiannxt.scrollno.logic.ShortsShelf
 import io.github.fabiannxt.scrollno.logic.FollowingFeedStarter
+import io.github.fabiannxt.scrollno.logic.PauseTimer
 import io.github.fabiannxt.scrollno.logic.StarterStep
 import io.github.fabiannxt.scrollno.logic.nthFromLeft
 import io.github.fabiannxt.scrollno.logic.GateResult
@@ -60,6 +61,8 @@ class BlockerService : AccessibilityService() {
     private val policy = ShortVideoPolicy()
     private val gate = BlockGate()
     private val followingStarter = FollowingFeedStarter()
+    private val pauseTimer = PauseTimer()
+    private lateinit var pause: PauseOverlay
 
     /** Welche beobachtete App zuletzt vorne war (null = keine) – um „gerade geöffnet“ zu erkennen. */
     private var lastForeground: TargetApp? = null
@@ -88,6 +91,7 @@ class BlockerService : AccessibilityService() {
         store = Store.get(this)
         power = getSystemService(Context.POWER_SERVICE) as PowerManager
         windows = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        pause = PauseOverlay(this, windows)
         if (store.firstServiceStart == 0L) store.firstServiceStart = System.currentTimeMillis()
         settings = store.settings
         handler.removeCallbacks(tick)
@@ -112,8 +116,31 @@ class BlockerService : AccessibilityService() {
             } else {
                 flushUsage()
             }
+            updatePause(app)
             finishDiagnosisIfDue()
             handler.postDelayed(this, 1_000)
+        }
+    }
+
+    /** Instagram-Pause: zeigen, wenn fällig und Instagram vorne ist; sonst ausblenden (bleibt fällig). */
+    private fun updatePause(app: TargetApp?) {
+        val inInstagram = app == TargetApp.INSTAGRAM
+        val show = pauseTimer.onSecond(inInstagram, settings.instagramPause, settings.pauseEveryMinutes * 60)
+        if (show && !pause.isShowing) {
+            pause.show(
+                text = settings.pauseText,
+                seconds = settings.pauseSeconds,
+                onDone = {
+                    pauseTimer.completed()
+                    pause.hide()
+                },
+                onLeave = {
+                    pause.hide()
+                    performGlobalAction(GLOBAL_ACTION_HOME)
+                },
+            )
+        } else if (!show && pause.isShowing) {
+            pause.hide()
         }
     }
 
@@ -496,6 +523,7 @@ class BlockerService : AccessibilityService() {
         if (now - lastHurdleAt < 2_000) return
         lastHurdleAt = now
         removeShields()
+        if (::pause.isInitialized) pause.hide()
         performGlobalAction(GLOBAL_ACTION_HOME)
         startActivity(
             Intent(this, HurdleActivity::class.java)
@@ -598,6 +626,7 @@ class BlockerService : AccessibilityService() {
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
         removeShields()
+        if (::pause.isInitialized) pause.hide()
         if (::store.isInitialized) flushUsage()
         super.onDestroy()
     }

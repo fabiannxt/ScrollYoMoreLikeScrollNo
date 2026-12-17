@@ -68,6 +68,12 @@ Keine Texte; gibt nach 4 s auf.
 `INTERNET` wird im Manifest mit `tools:node="remove"` entfernt; die CI prüft die fertige APK
 mit `aapt2 dump permissions`.
 
+## Instagram-Pausen
+
+`logic/PauseTimer.kt` zählt im Sekundentakt nur Instagram-Zeit; nach `pauseEveryMinutes` ist eine Pause
+fällig und bleibt es, bis sie abgewartet ist. `service/PauseOverlay.kt` zeigt sie als Vollbild
+(`TYPE_ACCESSIBILITY_OVERLAY`, normale Views im TE-Stil), ausgeblendet sobald Instagram nicht vorne ist.
+
 ## Einrichtungs-Liste
 
 `logic/Setup.kt` baut aus dem Stand (`ui/SetupChecks.kt`) die Liste für die Status-Seite.

@@ -2,6 +2,18 @@
 
 ## Unveröffentlicht
 
+### Kurz zusammengefasst
+- Instagram-Pausen: Alle 5 Minuten hält Instagram für 10 Sekunden an und fragt „Muss das sein?“.
+  Schließen geht erst, wenn die Zeit um ist. Wie oft, wie lange und der Text sind in den Regeln
+  unter Instagram einstellbar (auch abschaltbar).
+
+### Einzelheiten
+- Gezählt wird nur die Zeit in Instagram. Verlässt man Instagram während einer Pause, kommt sie beim
+  Zurückkehren mit vollem Countdown wieder.
+- Pausen-Bildschirm als Bedienungshilfen-Overlay (keine zusätzliche Berechtigung), fängt alle
+  Berührungen ab; Knöpfe „Weiter“ (erst nach Ablauf) und „Instagram verlassen“.
+- Grenzen: alle 1–60 min, 5–120 s.
+
 ## [0.1.0] – 16.12.2026
 
 ### Kurz zusammengefasst

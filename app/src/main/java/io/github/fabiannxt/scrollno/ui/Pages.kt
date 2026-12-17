@@ -263,6 +263,30 @@ fun RulesPage(store: Store, resumed: Boolean) {
                         style = TeType.body,
                         color = te.muted,
                     )
+                    ToggleRow(
+                        "Pausen",
+                        settings.instagramPause,
+                        editable,
+                        { update(settings.copy(instagramPause = it)) },
+                        subtitle = "Alle ${settings.pauseEveryMinutes} min hält Instagram für ${settings.pauseSeconds} s an " +
+                            "und fragt dich: „${settings.pauseText}“",
+                    )
+                    if (settings.instagramPause) {
+                        Stepper(
+                            "Alle", settings.pauseEveryMinutes, { "$it min" },
+                            Settings.PAUSE_EVERY_MIN, Settings.PAUSE_EVERY_MAX, 1, editable,
+                        ) { update(settings.copy(pauseEveryMinutes = it)) }
+                        Stepper(
+                            "Dauer", settings.pauseSeconds, { "$it s" },
+                            Settings.PAUSE_SECONDS_MIN, Settings.PAUSE_SECONDS_MAX, 5, editable,
+                        ) { update(settings.copy(pauseSeconds = it)) }
+                        Label("Text der Pause")
+                        TeTextField(settings.pauseText, editable, minLines = 2) {
+                            // nicht sofort kürzen, sonst ließen sich keine Leerzeichen tippen
+                            settings = settings.copy(pauseText = it)
+                            store.settings = settings
+                        }
+                    }
                 }
                 ToggleRow("Tageslimit", r.limitEnabled, editable, { update(settings.withRules(app, r.copy(limitEnabled = it))) })
                 if (r.limitEnabled) {

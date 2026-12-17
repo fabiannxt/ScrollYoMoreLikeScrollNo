@@ -39,6 +39,14 @@ data class Settings(
      * Gesperrt wird dabei nichts – man fängt nur auf der gewählten Seite an.
      */
     val instagramFollowingFeed: Boolean = true,
+    /** Instagram: regelmäßige Pause mit Frage, die man abwarten muss. */
+    val instagramPause: Boolean = true,
+    /** Alle so viele Minuten Instagram-Nutzung kommt eine Pause. */
+    val pauseEveryMinutes: Int = 5,
+    /** So viele Sekunden dauert die Pause, bevor man sie schließen kann. */
+    val pauseSeconds: Int = 10,
+    /** Text der Pause. */
+    val pauseText: String = DEFAULT_PAUSE_TEXT,
 ) {
     fun rulesFor(app: TargetApp): AppRules = when (app) {
         TargetApp.INSTAGRAM -> instagram
@@ -58,11 +66,19 @@ data class Settings(
         grantMinutes = grantMinutes.coerceIn(GRANT_MIN, GRANT_MAX),
         sentence = sentence.trim().ifEmpty { DEFAULT_SENTENCE },
         resetHour = resetHour.coerceIn(0, 23),
+        pauseEveryMinutes = pauseEveryMinutes.coerceIn(PAUSE_EVERY_MIN, PAUSE_EVERY_MAX),
+        pauseSeconds = pauseSeconds.coerceIn(PAUSE_SECONDS_MIN, PAUSE_SECONDS_MAX),
+        pauseText = pauseText.trim().ifEmpty { DEFAULT_PAUSE_TEXT },
     )
 
     companion object {
         const val DEFAULT_SENTENCE =
             "Ich entscheide mich bewusst dafür, jetzt weiterzuscrollen, obwohl ich mir ein Limit gesetzt habe."
+        const val DEFAULT_PAUSE_TEXT = "Muss das sein?"
+        const val PAUSE_EVERY_MIN = 1
+        const val PAUSE_EVERY_MAX = 60
+        const val PAUSE_SECONDS_MIN = 5
+        const val PAUSE_SECONDS_MAX = 120
         const val LIMIT_MIN = 5
         const val LIMIT_MAX = 240
         const val WAIT_MIN = 30

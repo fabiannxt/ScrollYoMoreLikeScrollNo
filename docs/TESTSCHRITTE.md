@@ -36,6 +36,17 @@ Vorher: ScrollNo installiert, Blocker eingeschaltet (siehe `UEBERGABE.md`).
 9c. Regeln → Instagram → Startseite „Für dich“ → Instagram öffnet normal mit „Für dich“;
     „Gefolgt“ ist weiterhin über den Titel oben erreichbar.
 
+## B3. Instagram-Pausen
+9d. Regeln → Instagram → „Pausen“ an, „Alle“ auf 1 min stellen → Instagram 1 Minute benutzen →
+    Vollbild „PAUSE – Muss das sein?“ mit Countdown 10. Tippen auf Instagram darunter geht nicht.
+9e. „Weiter“ ist grau, bis der Countdown bei 0 ist → danach antippen → zurück in Instagram.
+    Nach einer weiteren Minute kommt die nächste Pause.
+9f. Während der Pause zum Startbildschirm wechseln → Pause verschwindet. Instagram wieder öffnen →
+    Pause ist wieder da, Countdown von vorn.
+9g. „Instagram verlassen“ → Startbildschirm.
+9h. Text in den Regeln ändern (z. B. „Wirklich?“) → nächste Pause zeigt den neuen Text.
+    Hell-/Dunkelmodus: Pause in passenden Farben, keine weißen Flächen.
+
 ## C. YouTube-Shorts
 10. YouTube öffnen → unten der **Shorts-Knopf** (2. von links) ist abgedunkelt; Antippen → nichts
     öffnet sich, Hinweis „Shorts sind aus“. Die anderen Knöpfe funktionieren normal.
